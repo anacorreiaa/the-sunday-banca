@@ -71,6 +71,20 @@ ${btn(`${siteUrl}/minha-assinatura`, 'Ver minha assinatura')}
   return send(o.email, 'Sua assinatura da The Sunday está confirmada 🗞️☕️', html);
 }
 
+/** The monthly card charge did not go through: a link to pay this month by Pix or another card. */
+export async function sendRenewalFailedEmail(o: { nome: string; email: string }, link: string) {
+  const first = esc((o.nome || '').trim().split(/\s+/)[0] || '');
+  const name = first ? first.charAt(0).toUpperCase() + first.slice(1).toLowerCase() : '';
+  const html = shell(`
+${kicker('Sua assinatura 🗞️☕️')}
+${title(`${name ? `${name}, não` : 'Não'} conseguimos cobrar este mês`)}
+${para('Tentamos cobrar a mensalidade da sua assinatura no cartão, mas o banco não aprovou. Pode ser limite, cartão vencido ou um bloqueio de segurança.')}
+${para('Para garantir a revista deste mês, é só pagar pelo botão abaixo, no Pix ou em outro cartão. Vamos tentar o cartão de novo nos próximos dias também.')}
+${btn(link, 'Pagar este mês')}
+<p style="margin:18px 0 0;font-family:${SANS};font-size:13px;line-height:1.6;color:${MUTED}">Qualquer coisa, é só responder este e-mail que a gente te retorna.</p>`);
+  return send(o.email, 'Sua assinatura da The Sunday: pagamento deste mês 🗞️', html);
+}
+
 /** The sign-in link for the subscriber area. */
 export async function sendLoginEmail(email: string, link: string) {
   const html = shell(`

@@ -4,6 +4,8 @@ import { plansNow } from '@/lib/promo';
 import { markPaid, isOrderId, setMpId } from '@/lib/orders';
 import { trustedOrigin } from '../recommend/route';
 import publication from '@/lib/publication.json';
+import { ensureCustomer, saveCard, startRecurring } from '@/lib/recurring';
+import { siteUrl } from '@/lib/site';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -12,8 +14,6 @@ const json = (status: number, body: Record<string, unknown>) => NextResponse.jso
 const MP = 'https://api.mercadopago.com';
 const s = (v: unknown, max = 120) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
-// The monthly plans are Mercado Pago subscription plans; the id is in the plan's checkout address.
-const planIdOf = (url: string) => { try { return new URL(url).searchParams.get('preapproval_plan_id') || ''; } catch { return ''; } };
 
 /**
  * Charges the order on our own page. The price always comes from our plans, never from the browser.
@@ -46,20 +46,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const monthlyPix = plan.billing === 'monthly' && fd.payment_method_id === 'pix';
-    if (plan.billing === 'monthly' && !monthlyPix) {
-      const preapproval_plan_id = planIdOf(plan.checkoutUrl);
-      if (!preapproval_plan_id || !fd.token) return json(400, { ok: false });
-      const r = await fetch(`${MP}/preapproval`, {
-        method: 'POST', headers,
-        body: JSON.stringify({ preapproval_plan_id, card_token_id: fd.token, payer_email: email, external_reference: order || undefined, status: 'authorized' }),
-      });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) return json(402, { ok: false, status: 'rejected', detail: String(j?.cause?.[0]?.code || j?.message || '') });
-      const status = j.status === 'authorized' ? 'approved' : String(j.status || 'pending');
-      if (status === 'approved') await markPaid(order, j.id).catch(() => false);
-      else await setMpId(order, j.id).catch(() => false);
-      return json(200, { ok: true, kind: 'subscription', status, id: j.id });
-    }
+    if (plan.billing === 'monthly' && !monthlyPix) return await monthlyCard({ plan, fd, email, order, by, firstName, lastName, phone, zip, headers });
 
     // Six and twelve months: one order (Mercado Pago "Orders" API), card up to 12x or Pix.
     // Monthly by Pix pays one month (magazine + shipping); the others pay all their editions at once.
@@ -115,4 +102,78 @@ export async function POST(req: NextRequest) {
   } catch {
     return json(502, { ok: false });
   }
+}
+
+/**
+ * Monthly by card: the first month is a normal payment with everything we know about the buyer
+ * and the bank's check (3D Secure) when Mercado Pago asks for it. Once approved, the card is saved
+ * and the site charges it every month (see lib/recurring.ts).
+ */
+async function monthlyCard(a: {
+  plan: ReturnType<typeof plansNow>[number]; fd: Record<string, unknown>; email: string; order: string; by: Record<string, unknown>;
+  firstName: string; lastName: string; phone: string; zip: string; headers: Record<string, string>;
+}) {
+  const { plan, fd, email, order, by, firstName, lastName, phone, zip, headers } = a;
+  if (!fd.token || !order) return json(400, { ok: false });
+  const amount = Math.round((plan.amount + (plan.freeShipping ? 0 : publication.shipping.fixed)) * 100) / 100;
+  const ident = ((fd.payer as Record<string, unknown>)?.identification as Record<string, unknown>) || {};
+  const identification = ident.number ? { type: s(ident.type, 10) || 'CPF', number: s(ident.number, 20).replace(/\D/g, '') } : undefined;
+  const phoneObj = phone ? { area_code: phone.slice(0, 2), number: phone.slice(2) } : undefined;
+  const street = { zip_code: zip, street_name: s(by.rua), street_number: s(by.numero, 20) };
+  const customerId = await ensureCustomer(email, { first_name: firstName || undefined, last_name: lastName || undefined, identification, phone: phoneObj, address: street }).catch(() => '');
+  const title = 'The Sunday Magazine · Assinatura mensal';
+  const today = new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 10);
+  const payerPlain = { email, first_name: firstName || undefined, last_name: lastName || undefined, identification };
+  const base: Record<string, unknown> = {
+    transaction_amount: amount,
+    token: s(fd.token, 64),
+    installments: 1,
+    payment_method_id: s(fd.payment_method_id, 30),
+    issuer_id: fd.issuer_id ? Number(fd.issuer_id) || undefined : undefined,
+    description: title,
+    statement_descriptor: 'THESUNDAY',
+    external_reference: order,
+    notification_url: `${siteUrl}/api/pagamento/aviso`,
+    three_d_secure_mode: 'optional',
+    binary_mode: false,
+    capture: true,
+    metadata: { order_id: order, customer_id: customerId || undefined },
+    additional_info: {
+      items: [{ id: plan.id, title, description: '1 edição da revista impressa por mês', category_id: 'others', quantity: 1, unit_price: amount }],
+      payer: { first_name: firstName || undefined, last_name: lastName || undefined, phone: phoneObj, address: street },
+      shipments: { receiver_address: { ...street, city_name: s(by.cidade, 80), state_name: s(by.uf, 2).toUpperCase(), apartment: s(by.complemento, 80) || undefined } },
+    },
+  };
+  const cof = {
+    type: 'CREDENTIAL_ON_FILE', sub_type: 'recurring',
+    transaction_data: { first_transaction: true, storage: 'store', transaction_initiator: 'customer', subscription_id: order.replace(/-/g, ''), subscription_sequence: { number: 1 }, invoice_period: { period: 1, type: 'monthly' }, billing_date: today },
+  };
+  const h = { ...headers, 'X-Expand-Response-Nodes': 'gateway.reference' };
+  const post = (body: Record<string, unknown>, k: string) => fetch(`${MP}/v1/payments`, { method: 'POST', headers: { ...h, 'X-Idempotency-Key': `${headers['X-Idempotency-Key']}-${k}` }, body: JSON.stringify(body) });
+  // Try the full version first; if Mercado Pago refuses the shape (400), fall back to simpler ones.
+  const tries: [Record<string, unknown>, string][] = customerId
+    ? [[{ ...base, payer: { type: 'customer', id: customerId, ...payerPlain }, point_of_interaction: cof }, 'a'], [{ ...base, payer: { type: 'customer', id: customerId }, point_of_interaction: cof }, 'b'], [{ ...base, payer: payerPlain }, 'c']]
+    : [[{ ...base, payer: payerPlain }, 'c']];
+  let r: Response | null = null;
+  let raw = '';
+  for (const [body, k] of tries) {
+    r = await post(body, k);
+    raw = await r.text();
+    if (r.status !== 400) break;
+  }
+  let j: Record<string, any> = {};
+  try { j = JSON.parse(raw); } catch {}
+  if (!r || !r.ok) return json(402, { ok: false, status: 'rejected', detail: String(j?.cause?.[0]?.code || j?.message || '') });
+  await setMpId(order, j.id).catch(() => false);
+  if (j.status === 'approved') {
+    const cardId = await saveCard(customerId, s(fd.token, 64)).catch(() => '');
+    await markPaid(order, j.id).catch(() => false);
+    await startRecurring(order, String(j.id), cardId, customerId).catch(() => false);
+    return json(200, { ok: true, kind: 'payment', status: 'approved', id: j.id });
+  }
+  if (j.status === 'pending' && j.status_detail === 'pending_challenge' && j.three_ds_info?.external_resource_url) {
+    return json(200, { ok: true, kind: 'payment', status: 'challenge', id: j.id, challenge: { url: String(j.three_ds_info.external_resource_url), creq: String(j.three_ds_info.creq || '') } });
+  }
+  if (j.status === 'rejected') return json(402, { ok: false, status: 'rejected', detail: String(j.status_detail || '') });
+  return json(200, { ok: true, kind: 'payment', status: 'in_process', detail: String(j.status_detail || ''), id: j.id });
 }

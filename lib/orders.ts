@@ -11,10 +11,10 @@ export const isOrderId = (v: unknown): v is string => typeof v === 'string' && U
 export type Order = {
   id: string; nome: string; email: string; plano: string; status: string; total: string;
   endereco: string; cep: string; whatsapp: string; mpId: string; created: string;
-  primeira: string; recebeAte: string; ultima: string;
+  primeira: string; recebeAte: string; ultima: string; cartao: string; proxima: string;
 };
 
-const api = async (path: string, method: string, body?: unknown) => {
+export const notionApi = async (path: string, method: string, body?: unknown) => {
   if (!process.env.NOTION_API_TOKEN) return null;
   const res = await fetch(`https://api.notion.com/v1/${path}`, {
     method,
@@ -34,6 +34,7 @@ const toOrder = (pg: any): Order => {
     status: pr.Status?.status?.name || '', total: plain(pr.Total), endereco: plain(pr['Endereço']), cep: plain(pr.CEP),
     whatsapp: pr.WhatsApp?.phone_number || '', mpId: plain(pr['ID Mercado Pago']), created: pg.created_time || '',
     primeira: pr['Primeira edição']?.date?.start || '', recebeAte: pr['Recebe até']?.date?.start || '', ultima: pr['Última enviada']?.date?.start || '',
+    cartao: plain(pr['Cartão (sistema)']), proxima: pr['Próxima cobrança']?.date?.start || '',
   };
 };
 
@@ -42,6 +43,12 @@ export const addMonths = (iso: string, n: number) => {
   const [y, m] = iso.split('-').map(Number);
   const d = new Date(Date.UTC(y, m - 1 + n, 1));
   return d.toISOString().slice(0, 10);
+};
+/** Same day n months later (day capped at 28 so it exists every month), plus extra days. */
+export const addMonthsDay = (iso: string, n: number, extraDays = 0) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  const t = new Date(Date.UTC(y, m - 1 + n, Math.min(d, 28) + extraDays));
+  return t.toISOString().slice(0, 10);
 };
 const cyclesOf = (plano: string) => (plano === 'Anual' ? 12 : plano === 'Semestral' ? 6 : 1);
 /** The edition a new subscriber gets first: the upcoming one, or this month's if it is later. */
@@ -53,13 +60,13 @@ const date = (iso: string) => ({ date: { start: iso } });
 
 export async function getOrder(id: string) {
   if (!isOrderId(id)) return null;
-  const pg = await api(`pages/${id}`, 'GET');
+  const pg = await notionApi(`pages/${id}`, 'GET');
   return pg ? toOrder(pg) : null;
 }
 
 /** All orders for an e-mail, newest first. */
 export async function ordersByEmail(email: string) {
-  const j = await api(`data_sources/${ORDERS}/query`, 'POST', {
+  const j = await notionApi(`data_sources/${ORDERS}/query`, 'POST', {
     filter: { property: 'E-mail', email: { equals: email.trim().toLowerCase() } },
     sorts: [{ timestamp: 'created_time', direction: 'descending' }],
     page_size: 20,
@@ -70,7 +77,7 @@ export async function ordersByEmail(email: string) {
 /** Saves the Mercado Pago id on the order (to find the subscription later, e.g. to cancel it). */
 export async function setMpId(orderId: unknown, mpId: unknown) {
   if (!isOrderId(orderId) || !mpId) return false;
-  return !!(await api(`pages/${orderId}`, 'PATCH', { properties: { 'ID Mercado Pago': { rich_text: [{ type: 'text', text: { content: String(mpId).slice(0, 100) } }] } } }));
+  return !!(await notionApi(`pages/${orderId}`, 'PATCH', { properties: { 'ID Mercado Pago': { rich_text: [{ type: 'text', text: { content: String(mpId).slice(0, 100) } }] } } }));
 }
 
 /**
@@ -84,7 +91,7 @@ export async function markPaid(orderId: unknown, mpId?: unknown) {
   if (mpId && !before.mpId) await setMpId(orderId, mpId);
   if (before.status === 'Ativa' || before.status === 'Cancelada') return true;
   const first = before.primeira || currentEdition();
-  const ok = !!(await api(`pages/${orderId}`, 'PATCH', { properties: {
+  const ok = !!(await notionApi(`pages/${orderId}`, 'PATCH', { properties: {
     Status: { status: { name: 'Ativa' } },
     'Primeira edição': date(first),
     'Recebe até': date(before.recebeAte || addMonths(first, cyclesOf(before.plano) - 1)),
@@ -94,7 +101,7 @@ export async function markPaid(orderId: unknown, mpId?: unknown) {
 }
 
 export async function markCancelled(orderId: string) {
-  return !!(await api(`pages/${orderId}`, 'PATCH', { properties: { Status: { status: { name: 'Cancelada' } } } }));
+  return !!(await notionApi(`pages/${orderId}`, 'PATCH', { properties: { Status: { status: { name: 'Cancelada' } } } }));
 }
 
 /**
@@ -109,7 +116,7 @@ export async function markPaidByEmail(email: unknown, mpId?: unknown) {
 
 /** The order that holds this Mercado Pago subscription. */
 export async function orderByMpId(mpId: string) {
-  const j = await api(`data_sources/${ORDERS}/query`, 'POST', { filter: { property: 'ID Mercado Pago', rich_text: { equals: mpId } }, page_size: 1 });
+  const j = await notionApi(`data_sources/${ORDERS}/query`, 'POST', { filter: { property: 'ID Mercado Pago', rich_text: { equals: mpId } }, page_size: 1 });
   const pg = j?.results?.[0];
   return pg ? toOrder(pg) : null;
 }
@@ -119,5 +126,5 @@ export async function extendOneMonth(o: Order) {
   if (o.plano !== 'Mensal' || !o.recebeAte) return false;
   const next = addMonths(o.recebeAte, 1);
   const target = next > currentEdition() ? next : currentEdition();
-  return !!(await api(`pages/${o.id}`, 'PATCH', { properties: { 'Recebe até': date(target) } }));
+  return !!(await notionApi(`pages/${o.id}`, 'PATCH', { properties: { 'Recebe até': date(target) } }));
 }

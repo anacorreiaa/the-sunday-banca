@@ -1,7 +1,14 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { markPaid, markPaidByEmail, isOrderId, orderByMpId, extendOneMonth } from '@/lib/orders';
 
-const settle = async (ref: unknown, email: unknown, mpId?: unknown) => (isOrderId(ref) ? markPaid(ref, mpId) : markPaidByEmail(email, mpId));
+import { applyRenewal } from '@/lib/recurring';
+
+// "renov:<order>:<month number>" is a monthly charge made by the site (or paid through the link in the e-mail).
+const settle = async (ref: unknown, email: unknown, mpId?: unknown) => {
+  const renov = typeof ref === 'string' && ref.match(/^renov:([0-9a-f-]{32,36}):(\d+)$/i);
+  if (renov) return applyRenewal(renov[1], Number(renov[2]));
+  return isOrderId(ref) ? markPaid(ref, mpId) : markPaidByEmail(email, mpId);
+};
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

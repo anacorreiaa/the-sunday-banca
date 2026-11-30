@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { COOKIE, readToken } from '@/lib/session';
 import { getOrder, markCancelled, setMpId } from '@/lib/orders';
+import { readCard, writeCard } from '@/lib/recurring';
 import { trustedOrigin } from '../../recommend/route';
 
 export const runtime = 'nodejs';
@@ -16,6 +17,13 @@ export async function POST(req: NextRequest) {
   try { id = String((await req.json())?.order || ''); } catch {}
   const o = await getOrder(id);
   if (!o || o.email.toLowerCase() !== email || o.plano !== 'Mensal' || o.status === 'Cancelada') return json(400, { ok: false });
+  // Subscriptions charged by the site itself: stop the next charges; she keeps what is paid.
+  const card = readCard(o);
+  if (card) {
+    if (!(await writeCard(o.id, card, null, null))) return json(409, { ok: false, reason: 'manual' });
+    await markCancelled(o.id);
+    return json(200, { ok: true });
+  }
   const token = process.env.MP_ACCESS_TOKEN;
   if (!token) return json(409, { ok: false, reason: 'manual' });
   const auth = { Authorization: `Bearer ${token}` };

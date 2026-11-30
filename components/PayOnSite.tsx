@@ -28,6 +28,7 @@ const loadScript = (src: string, attrs: Record<string, string> = {}) => new Prom
 // Plain-language reasons for the refusals people actually hit.
 const why = (detail: string) => {
   if (/high_risk|blacklist|other_reason/.test(detail)) return 'O Mercado Pago não aprovou este cartão por segurança. Escolha Pix acima para pagar agora, ou tente outro cartão.';
+  if (/3ds/.test(detail)) return 'A confirmação do banco não foi concluída. Tente de novo, ou escolha Pix acima.';
   if (/insufficient_amount/.test(detail)) return 'O cartão não tem limite para este valor. Tente outro cartão ou menos parcelas.';
   if (/call_for_authorize/.test(detail)) return 'O seu banco pediu para você autorizar a compra. Libere no app do banco e tente de novo.';
   if (/bad_filled/.test(detail)) return 'Algum dado do cartão está errado. Confira número, validade e código de segurança.';
@@ -39,7 +40,10 @@ export default function PayOnSite({ inline, publicKey, plan, total, email, order
   inline?: boolean; publicKey: string; plan: Plan; total: number; email: string; order: string; buyer: Buyer;
   onDone: () => void; onFallback: () => void; onClose: () => void;
 }) {
-  const [step, setStep] = useState<'loading' | 'form' | 'pix' | 'error'>('loading');
+  const [step, setStep] = useState<'loading' | 'form' | 'pix' | 'error' | 'bank' | 'checking'>('loading');
+  const [challenge, setChallenge] = useState<{ url: string; creq: string; id: string } | null>(null);
+  const tokenRef = useRef('');
+  const frameBox = useRef<HTMLDivElement | null>(null);
   const [msg, setMsg] = useState('');
   const [pix, setPix] = useState<{ code: string; image: string } | null>(null);
   const [copied, setCopied] = useState(false);
@@ -78,10 +82,16 @@ export default function PayOnSite({ inline, publicKey, plan, total, email, order
                   headers: { 'Content-Type': 'application/json' },
                   body: JSON.stringify({ plan: plan.id, email, order, buyer: buyerRef.current, deviceId: window.MP_DEVICE_SESSION_ID || '', formData: { ...formData, payment_type_id: selectedPaymentMethod || formData.payment_type_id } }),
                 });
+                tokenRef.current = String(formData.token || '');
                 const j = await r.json().catch(() => ({}));
                 if (!j.ok) { reject(); if (r.status >= 500 || r.status === 400 || r.status === 403) { setBroken(true); setMsg('Não conseguimos abrir o pagamento aqui agora.'); } else setMsg(why(String(j.detail || ''))); setStep('error'); return; }
                 resolve();
                 if (j.status === 'approved' || j.status === 'authorized' || j.status === 'in_process') { onDone(); return; }
+                if (j.status === 'challenge' && j.challenge?.url) {
+                  setChallenge({ url: j.challenge.url, creq: j.challenge.creq, id: String(j.id) });
+                  setStep('bank');
+                  return;
+                }
                 if (j.status === 'pending' && j.pix?.code) {
                   try { brick.current?.unmount(); } catch {}
                   brick.current = null;
@@ -102,12 +112,56 @@ export default function PayOnSite({ inline, publicKey, plan, total, email, order
     return () => { gone = true; try { brick.current?.unmount(); } catch {} };
   }, [publicKey, plan, total, email, order, onDone, onFallback]);
 
+  // The bank's check (3D Secure): Mercado Pago's page inside a frame, opened with a form post.
+  useEffect(() => {
+    if (step !== 'bank' || !challenge || !frameBox.current) return;
+    const box = frameBox.current;
+    box.innerHTML = '';
+    const frame = document.createElement('iframe');
+    frame.name = 'mp3ds';
+    frame.title = 'Confirmação do banco';
+    frame.className = 'co-3ds';
+    box.appendChild(frame);
+    const form = document.createElement('form');
+    form.method = 'post';
+    form.action = challenge.url;
+    form.target = 'mp3ds';
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = 'creq';
+    input.value = challenge.creq;
+    form.appendChild(input);
+    box.appendChild(form);
+    form.submit();
+    let done = false;
+    const check = async () => {
+      setStep('checking');
+      for (let i = 0; i < 8; i++) {
+        const r = await fetch('/api/pagamento/confirmar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: challenge.id, token: tokenRef.current, order }) });
+        const j = await r.json().catch(() => ({}));
+        if (j.status === 'approved') { onDone(); return; }
+        if (j.status === 'rejected') { setMsg(why(String(j.detail || ''))); setStep('error'); return; }
+        await new Promise((ok) => setTimeout(ok, 2500));
+      }
+      onDone();
+    };
+    const onMsg = (e: MessageEvent) => {
+      const st = (e.data && (e.data.status || e.data?.data?.status)) || '';
+      if (!done && String(st).toUpperCase() === 'COMPLETE') { done = true; check(); }
+    };
+    window.addEventListener('message', onMsg);
+    return () => window.removeEventListener('message', onMsg);
+  }, [step, challenge, order, onDone]);
+
   const inner = (
     <>
         {step === 'loading' && <p className="ps-pay-wait">Carregando…</p>}
         {step === 'error' && msg && <p className="ps-err" role="alert">{msg}</p>}
         {broken && <button type="button" className="ps-pay" onClick={onFallback}>Pagar pela página do Mercado Pago →</button>}
-        {step !== 'pix' && <div id="mp-brick" />}
+        {step === 'bank' && <p className="ps-pay-wait">O seu banco pediu uma confirmação. Siga os passos abaixo (pode ser um código por SMS ou o app do banco).</p>}
+        {step === 'checking' && <p className="ps-pay-wait">Confirmando o pagamento…</p>}
+        {(step === 'bank' || step === 'checking') && <div ref={frameBox} className="co-3ds-box" hidden={step === 'checking'} />}
+        <div id="mp-brick" hidden={step === 'pix' || step === 'bank' || step === 'checking'} />
         {step === 'pix' && pix && (
           <div className="ps-pix">
             <p>Abra o app do seu banco, escolha <b>Pix</b> e leia o QR code, ou use o Pix copia e cola.</p>
