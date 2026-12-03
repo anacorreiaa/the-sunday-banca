@@ -2041,3 +2041,4 @@ html { scroll-behavior: smooth; scroll-padding-top: 64px; }
 .co-3ds-box { width: 100%; margin-top: 12px; }
 .co-3ds { display: block; width: 100%; height: 520px; border: 1px solid #ece3d6; border-radius: 4px; background: #fff; }
 @media (max-width: 600px) { .co-3ds { height: 600px; } }
+.store-hero-text .store-kick + p { margin-top: 12px; }

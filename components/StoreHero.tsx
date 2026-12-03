@@ -1,4 +1,5 @@
-// Top of the home page: the magazine in bed with a cup of tea, and the call for the next edition.
+// Top of the home page: the Christmas photo and the call for the next edition.
+// Photo: Fabien Maurin on Unsplash (Unsplash License, free for commercial use).
 import publication from '@/lib/publication.json';
 
 const month = publication.nextEdition.month;
@@ -6,17 +7,17 @@ const Month = month.charAt(0).toUpperCase() + month.slice(1);
 
 export default function StoreHero() {
   return (
-    <section className="store-hero store-hero--light" id="topo">
+    <section className="store-hero" id="topo">
       <picture>
-        <source media="(max-width: 760px)" srcSet="/assets/revista-topo-m.webp" />
-        <img src="/assets/revista-topo.webp" alt="Café da manhã na cama com a revista aberta" fetchPriority="high" />
+        <source media="(max-width: 760px)" srcSet="/assets/topo-natal-m.webp" />
+        <img src="/assets/topo-natal.webp" alt="Bolas de Natal vermelhas e uma estrela na árvore" fetchPriority="high" />
       </picture>
       <div className="store-hero-text">
         <p className="store-kick">Próxima edição · {Month}</p>
-        <h1>Agora é a vez de<br /><span className="store-nat">{Month}</span></h1>
         <p>A edição de Natal esgotou. Quem assina agora recebe a revista de {month} em casa.</p>
         <a className="store-btn" href="#assinaturas">Assinar <span aria-hidden="true">→</span></a>
       </div>
+      <a className="store-credit" href="https://unsplash.com/photos/a-christmas-tree-with-ornaments-gMQXz9iYJ64" target="_blank" rel="noopener">Foto: Fabien Maurin / Unsplash</a>
     </section>
   );
 }
