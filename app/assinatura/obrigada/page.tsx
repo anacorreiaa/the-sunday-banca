@@ -15,8 +15,8 @@ export default async function Obrigada({ searchParams }: { searchParams: Promise
       <main className="tx-page">
         <div className="tx-photo" aria-hidden="true">
           <picture>
-            <source media="(max-width: 760px)" srcSet="/assets/topo-natal-m.webp" />
-            <img src="/assets/topo-natal.webp" alt="" />
+            <source media="(max-width: 760px)" srcSet="/assets/revista-topo-m.webp" />
+            <img src="/assets/revista-topo.webp" alt="" />
           </picture>
         </div>
         <div className="tx-card">

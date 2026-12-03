@@ -3,6 +3,7 @@
 // The checkout page: order summary on the side; delivery details, then payment, on the same page.
 import { useCallback, useEffect, useState } from 'react';
 import PayOnSite from '@/components/PayOnSite';
+import publication from '@/lib/publication.json';
 import { totalFor } from '@/components/PrintSubscribe';
 
 type Plan = { id: string; name: string; price: string; per: string; desc: string; checkoutUrl: string; amount: number; cycles: number; billing: string; freeShipping?: boolean; total?: string; payNote?: string; renews?: boolean; was?: string; promo?: string; gifts?: string[] };
@@ -108,7 +109,7 @@ export default function Checkout({ plan, fixedFrete }: { plan: Plan; fixedFrete:
         {plan.billing !== 'monthly' && <p className="co-note">À vista no Pix ou em até 12x no cartão.</p>}
         {plan.renews && <p className="co-note">Renova todo mês. Cancele quando quiser.</p>}
         {plan.gifts && <p className="store-gifts"><b>Black Friday:</b> vem com {plan.gifts.join(', ').replace(/, ([^,]*)$/, ' e $1').toLowerCase()}</p>}
-        <p className="co-note">A próxima edição é a de <strong>Natal</strong>, em dezembro.</p>
+        <p className="co-note">A edição de Natal esgotou. A sua primeira revista é a de <strong>{publication.nextEdition.month}</strong>.</p>
         <a className="co-change" href="/assinatura#planos">Trocar de plano</a>
       </aside>
 

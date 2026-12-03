@@ -10,8 +10,7 @@ export default function PlansPreview() {
       <div className="ps-table">
         <section className="ps-plans">
           <p className="ps-eyebrow ps-eyebrow--light">A revista impressa</p>
-          <p className="presale-note">Pré-venda de Natal até 1º de dezembro<span className="presale-more"> · entrega até a 2ª semana de dezembro</span></p>
-          <h2 id="planos-home" className="ps-h2 ps-h2--light">Receba a The Sunday em casa</h2>
+                    <h2 id="planos-home" className="ps-h2 ps-h2--light">Receba a The Sunday em casa</h2>
           <div className="ps-tags">
             {plans.map((p, i) => (
               <article key={p.id} className={`ps-tag ps-tag--${i}${p.featured ? ' is-featured' : ''}`}>
@@ -29,7 +28,7 @@ export default function PlansPreview() {
               </article>
             ))}
           </div>
-          <p className="ps-home-more"><a href="/assinatura">Ver o que vem na edição de Natal →</a></p>
+          <p className="ps-home-more"><a href="/assinatura">Ver o que vem na revista →</a></p>
         </section>
       </div>
     </section>

@@ -21,7 +21,7 @@ const DEC_COVER = existsSync(join(process.cwd(), 'public/assets/edicao-01-capa.w
 export const revalidate = 3600;
 
 const FAQ: [string, string][] = [
-  ['Quando recebo a minha primeira revista?', 'A pré-venda da edição de Natal vai até 1º de dezembro. No dia 1º mandamos imprimir, e a revista chega na sua casa até a segunda semana de dezembro. A partir daí, chega uma revista nova todo mês.'],
+  ['Quando recebo a minha primeira revista?', 'A edição de Natal esgotou. Quem assina agora recebe a edição de janeiro, que chega na sua casa em janeiro. A partir daí, chega uma revista nova todo mês.'],
   ['Onde vocês entregam?', 'Por enquanto, só na Grande São Paulo. Você confere se o seu CEP está na área de entrega antes de pagar.'],
   ['Quanto custa o frete?', 'No plano mensal, o frete é calculado com base no seu CEP e adicionado ao valor da assinatura por mês no total. Nos planos semestral e anual, o frete é por nossa conta :)'],
   ['Como posso pagar?', 'O pagamento é feito pelo Mercado Pago. O mensal é cobrado no cartão todo mês. O semestral e o anual são pagos uma vez só: à vista no Pix ou parcelados no cartão.'],
@@ -32,7 +32,7 @@ const FAQ: [string, string][] = [
 
 export const metadata: Metadata = {
   title: 'Assine a revista impressa',
-  description: 'Assine a The Sunday, revista impressa para mulheres curiosas, todo mês na sua casa. Planos mensal, semestral e anual. Pré-venda da edição de Natal.',
+  description: 'Assine a The Sunday, revista impressa para mulheres curiosas, todo mês na sua casa. Planos mensal, semestral e anual. Assine agora e receba a edição de janeiro.',
   alternates: { canonical: '/assinatura' },
 };
 
@@ -49,9 +49,9 @@ export default async function Assinatura() {
         <section className="rv-inside" aria-labelledby="kit">
           <h2 id="kit">O que chega na sua casa</h2>
           <div className="rv-tiles">
-            <article className="rv-tile"><div className="rv-tile-im rv-tile-im--cover"><img src={DEC_COVER || '/assets/edicao-00-capa.webp'} alt="Capa da edição de Natal" /></div><div className="rv-tile-b"><h3>A revista</h3><p>Chega na sua casa com conteúdos exclusivos, para ler e colecionar.</p></div></article>
+            <article className="rv-tile"><div className="rv-tile-im rv-tile-im--cover"><img src={DEC_COVER || '/assets/edicao-00-capa.webp'} alt="Capa da revista" /></div><div className="rv-tile-b"><h3>A revista</h3><p>Chega na sua casa com conteúdos exclusivos, para ler e colecionar.</p></div></article>
             <article className="rv-tile"><div className="rv-tile-im"><img src="/assets/kit-jogos.webp" alt="Sudoku e café" loading="lazy" /></div><div className="rv-tile-b"><h3>Jogos</h3><p>Sudoku, caça-palavras e outros passatempos dentro da revista.</p></div></article>
-            <article className="rv-tile"><div className="rv-tile-im"><img src="/assets/kit-surpresa.webp" alt="Biscoitos de Natal decorados" loading="lazy" /></div><div className="rv-tile-b"><h3>Surpresa do mês</h3><p>Um mimo diferente a cada edição. Esta vai ser a sua receita de Natal.</p></div></article>
+            <article className="rv-tile"><div className="rv-tile-im"><img src="/assets/kit-surpresa.webp" alt="Biscoitos decorados" loading="lazy" /></div><div className="rv-tile-b"><h3>Surpresa do mês</h3><p>Um mimo diferente a cada edição.</p></div></article>
           </div>
         </section>
         <section className="ps-faq" aria-labelledby="faq-h">
