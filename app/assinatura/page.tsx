@@ -21,7 +21,7 @@ const DEC_COVER = existsSync(join(process.cwd(), 'public/assets/edicao-01-capa.w
 export const revalidate = 3600;
 
 const FAQ: [string, string][] = [
-  ['Quando recebo a minha primeira revista?', 'A edição de Natal esgotou. Quem assina agora recebe a edição de janeiro, que chega na sua casa em janeiro. A partir daí, chega uma revista nova todo mês.'],
+  ['Quando recebo a minha primeira revista?', 'Quem assina agora recebe a edição de janeiro. A partir daí, chega uma revista nova todo mês.'],
   ['Onde vocês entregam?', 'Por enquanto, só na Grande São Paulo. Você confere se o seu CEP está na área de entrega antes de pagar.'],
   ['Quanto custa o frete?', 'No plano mensal, o frete é calculado com base no seu CEP e adicionado ao valor da assinatura por mês no total. Nos planos semestral e anual, o frete é por nossa conta :)'],
   ['Como posso pagar?', 'O pagamento é feito pelo Mercado Pago. O mensal é cobrado no cartão todo mês. O semestral e o anual são pagos uma vez só: à vista no Pix ou parcelados no cartão.'],

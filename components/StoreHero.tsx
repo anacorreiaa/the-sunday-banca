@@ -14,7 +14,7 @@ export default function StoreHero() {
       </picture>
       <div className="store-hero-text">
         <p className="store-kick">Próxima edição · {Month}</p>
-        <p>A edição de Natal esgotou. Quem assina agora recebe a revista de {month} em casa.</p>
+        <p>Quem assina agora recebe a edição de {month}.</p>
         <a className="store-btn" href="#assinaturas">Assinar <span aria-hidden="true">→</span></a>
       </div>
       <a className="store-credit" href="https://unsplash.com/photos/a-christmas-tree-with-ornaments-gMQXz9iYJ64" target="_blank" rel="noopener">Foto: Fabien Maurin / Unsplash</a>
