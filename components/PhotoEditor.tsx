@@ -2,10 +2,11 @@
 // Editor for the new home: tap a photo to pick another, tap a text to rewrite it, then save.
 // The site updates in about a minute. Text pieces are numbered in page order, the same way the server does.
 import { useEffect, useRef, useState } from 'react';
+import { frameCss, type Frame } from '@/lib/frame';
 
 const SANS = "'DM Sans', sans-serif";
 const label = (src: string) => src.split('/').pop()!.replace(/\.webp$/, '').replace(/^ed-/, '').replace(/-/g, ' ');
-type Content = { photos: Record<string, string>; texts: Record<string, string> };
+type Content = { photos: Record<string, string>; texts: Record<string, string>; frames: Record<string, Frame> };
 
 export default function PhotoEditor({ photos, initial }: { photos: string[]; initial: Content }) {
   const [content, setContent] = useState<Content>(initial);
@@ -15,6 +16,16 @@ export default function PhotoEditor({ photos, initial }: { photos: string[]; ini
   const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [dirty, setDirty] = useState(false);
   const loaded = useRef<Record<string, string>>({});
+  const baseStyle = useRef<Record<string, string>>({});
+  const [adjust, setAdjust] = useState<string | null>(null);
+  const [frame, setFrame] = useState<Frame>({ x: 50, y: 50, z: 1 });
+  const imgOf = (k: string) => document.querySelector<HTMLImageElement>(`#nova-edit img[data-slot="${k}"]`);
+  // Applies the framing on the page right away, starting from the photo's own style.
+  const paint = (k: string, f: Frame | undefined) => {
+    const img = imgOf(k); if (!img) return;
+    img.setAttribute('style', `${baseStyle.current[k] || ''}; ${frameCss(f)}`);
+    img.style.outline = '2px dashed rgba(176,54,47,.75)'; img.style.outlineOffset = '-6px'; img.style.cursor = 'pointer';
+  };
 
   useEffect(() => {
     const root = document.getElementById('nova-edit');
@@ -31,6 +42,13 @@ export default function PhotoEditor({ photos, initial }: { photos: string[]; ini
       t.parentNode?.insertBefore(span, t);
       span.appendChild(t);
       loaded.current[String(i)] = t.data;
+    });
+    root.querySelectorAll<HTMLImageElement>('img[data-slot]').forEach((img) => {
+      // Keep the photo's style without the saved framing, so framing can be redone from scratch.
+      const k = img.dataset.slot!;
+      const saved = img.dataset.frame?.split(',').map(Number);
+      const extra = saved && saved.length === 3 ? frameCss({ x: saved[0], y: saved[1], z: saved[2] }) : '';
+      baseStyle.current[k] = (img.getAttribute('style') || '').replace(extra, '');
     });
     root.querySelectorAll<HTMLImageElement>('img[data-slot]').forEach((img) => { img.style.outline = '2px dashed rgba(176,54,47,.75)'; img.style.outlineOffset = '-6px'; img.style.cursor = 'pointer'; });
     const onClick = (e: MouseEvent) => {
@@ -55,8 +73,25 @@ export default function PhotoEditor({ photos, initial }: { photos: string[]; ini
     const next = { ...content.photos };
     if (src) next[slot] = src; else delete next[slot];
     if (img) img.src = src || img.dataset.original || img.src;
-    setContent({ ...content, photos: next }); setSlot(null); setDirty(true); setState('idle');
+    const frames = { ...content.frames }; delete frames[slot]; paint(slot, undefined);
+    setContent({ ...content, photos: next, frames }); setSlot(null); setDirty(true); setState('idle');
   };
+
+  const startAdjust = () => {
+    if (slot === null) return;
+    const k = slot;
+    setFrame(content.frames[k] || { x: 50, y: 50, z: 1 });
+    setAdjust(k); setSlot(null);
+    const img = imgOf(k);
+    if (img) window.scrollTo({ top: window.scrollY + img.getBoundingClientRect().top - 16, behavior: 'smooth' });
+  };
+  const moveFrame = (f: Frame) => { setFrame(f); if (adjust !== null) paint(adjust, f); };
+  const doneAdjust = () => {
+    if (adjust === null) return;
+    setContent({ ...content, frames: { ...content.frames, [adjust]: frame } });
+    setAdjust(null); setDirty(true); setState('idle');
+  };
+  const resetAdjust = () => moveFrame({ x: 50, y: 50, z: 1 });
 
   const saveText = () => {
     if (textSlot === null) return;
@@ -98,6 +133,7 @@ export default function PhotoEditor({ photos, initial }: { photos: string[]; ini
                 <button onClick={() => setSlot(null)} style={dark}>Fechar</button>
               </span>
             </div>
+            <button onClick={startAdjust} style={{ ...dark, display: 'block', marginBottom: 18 }}>Ajustar esta foto: zoom e posição →</button>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: 12 }}>
               {photos.map((p) => (
                 <button key={p} onClick={() => choose(p)} style={{ background: 'none', border: content.photos[slot] === p ? '2px solid #B0362F' : '1px solid rgba(27,39,65,.2)', padding: 4, cursor: 'pointer', textAlign: 'left' }}>
@@ -120,6 +156,23 @@ export default function PhotoEditor({ photos, initial }: { photos: string[]; ini
               <button onClick={saveText} style={dark}>Usar este texto →</button>
               <button onClick={() => setDraft(loaded.current[textSlot] || '')} style={dark}>Desfazer</button>
               <button onClick={() => setTextSlot(null)} style={dark}>Fechar</button>
+            </div>
+          </div>
+        </div>
+      )}
+      {adjust !== null && (
+        <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 1002, background: '#F5EDD8', borderRadius: '18px 18px 0 0', padding: '16px 20px 20px', boxShadow: '0 -8px 24px rgba(27,39,65,.2)' }}>
+          <div style={{ maxWidth: 620, margin: '0 auto' }}>
+            {([['Zoom', 'z', 1, 3, 0.05], ['Para os lados', 'x', 0, 100, 1], ['Para cima e para baixo', 'y', 0, 100, 1]] as const).map(([name, key, min, max, step]) => (
+              <label key={key} style={{ display: 'block', font: `500 11px ${SANS}`, letterSpacing: '.14em', textTransform: 'uppercase', color: '#1B2741', marginBottom: 10 }}>
+                {name}
+                <input type="range" min={min} max={max} step={step} value={frame[key]} onChange={(e) => moveFrame({ ...frame, [key]: Number(e.target.value) })}
+                  style={{ display: 'block', width: '100%', marginTop: 6, accentColor: '#1B2741' }} />
+              </label>
+            ))}
+            <div style={{ display: 'flex', gap: 22, marginTop: 6 }}>
+              <button onClick={doneAdjust} style={dark}>Pronto →</button>
+              <button onClick={resetAdjust} style={dark}>Voltar ao normal</button>
             </div>
           </div>
         </div>

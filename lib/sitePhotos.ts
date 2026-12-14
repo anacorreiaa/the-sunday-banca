@@ -8,7 +8,9 @@ export const EDITORS = ['analuizacorreiasc@gmail.com', 'thesundaymagazineac@gmai
 export const isEditor = (email: string | null | undefined) => !!email && EDITORS.includes(email.trim().toLowerCase());
 
 export type PhotoMap = Record<string, string>;
-export type SiteContent = { photos: PhotoMap; texts: Record<string, string> };
+import { frameCss, type Frame } from './frame';
+export type { Frame };
+export type SiteContent = { photos: PhotoMap; texts: Record<string, string>; frames: Record<string, Frame> };
 
 async function codeBlock() {
   const j = await notionApi(`blocks/${PAGE}/children?page_size=50`, 'GET');
@@ -17,13 +19,19 @@ async function codeBlock() {
 
 const clean = (raw: any): SiteContent => {
   // Old format: only photos, keyed by slot number.
-  const photosRaw = raw && typeof raw === 'object' && (raw.photos || raw.texts) ? raw.photos || {} : raw || {};
+  const photosRaw = raw && typeof raw === 'object' && (raw.photos || raw.texts || raw.frames) ? raw.photos || {} : raw || {};
   const textsRaw = raw?.texts || {};
   const photos: PhotoMap = {};
   const texts: Record<string, string> = {};
+  const frames: Record<string, Frame> = {};
+  const num = (v: unknown, lo: number, hi: number, d: number) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, Math.round(n * 100) / 100)) : d; };
+  for (const [k, v] of Object.entries(raw?.frames || {})) if (/^\d{1,3}$/.test(k) && v && typeof v === 'object') {
+    const f = v as Record<string, unknown>;
+    frames[k] = { x: num(f.x, 0, 100, 50), y: num(f.y, 0, 100, 50), z: num(f.z, 1, 4, 1) };
+  }
   for (const [k, v] of Object.entries(photosRaw)) if (/^\d{1,3}$/.test(k) && PHOTOS.includes(String(v))) photos[k] = String(v);
   for (const [k, v] of Object.entries(textsRaw)) if (/^\d{1,4}$/.test(k) && typeof v === 'string' && v.length <= 3000) texts[k] = v;
-  return { photos, texts };
+  return { photos, texts, frames };
 };
 export const cleanContent = clean;
 
@@ -33,7 +41,7 @@ export async function readContent(): Promise<SiteContent> {
     const text = (b?.code?.rich_text || []).map((t: any) => t.plain_text || '').join('');
     return clean(JSON.parse(text || '{}'));
   } catch {
-    return { photos: {}, texts: {} };
+    return { photos: {}, texts: {}, frames: {} };
   }
 }
 
@@ -46,13 +54,16 @@ export async function writeContent(map: SiteContent) {
   return !!r;
 }
 
-/** Numbers every photo in the page (data-slot) and swaps in the chosen ones. */
-export function applyPhotos(html: string, map: PhotoMap) {
+/** Numbers every photo in the page (data-slot), swaps in the chosen ones and applies their framing. */
+export function applyPhotos(html: string, map: PhotoMap, frames: Record<string, Frame> = {}) {
   let n = 0;
-  return html.replace(/<img src="([^"]+\.webp)"/g, (_m, src: string) => {
+  return html.replace(/<img src="([^"]+\.webp)"([^>]*)>/g, (_m, src: string, rest: string) => {
     const slot = String(n++);
     const chosen = map[slot] || src;
-    return `<img data-slot="${slot}" data-original="${src}" src="${chosen}"`;
+    const extra = frameCss(frames[slot]);
+    const attrs = extra ? (/style="/.test(rest) ? rest.replace(/style="([^"]*)"/, (_s, st: string) => `style="${st.replace(/;?\s*$/, ';')} ${extra}"`) : `${rest} style="${extra}"`) : rest;
+    const f = frames[slot];
+    return `<img data-slot="${slot}" data-original="${src}"${f ? ` data-frame="${f.x},${f.y},${f.z}"` : ''} src="${chosen}"${attrs}>`;
   });
 }
 
@@ -67,4 +78,4 @@ export function applyTexts(html: string, texts: Record<string, string>) {
   });
 }
 
-export const renderNova = (html: string, c: SiteContent) => applyPhotos(applyTexts(html, c.texts), c.photos);
+export const renderNova = (html: string, c: SiteContent) => applyPhotos(applyTexts(html, c.texts), c.photos, c.frames);
