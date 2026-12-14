@@ -5,9 +5,10 @@ import BuyGallery from '@/components/BuyGallery';
 import NovaSlides from '@/components/NovaSlides';
 import publication from '@/lib/publication.json';
 import { plansNow } from '@/lib/promo';
+import { readContent, renderNova } from '@/lib/sitePhotos';
 
 export const metadata: Metadata = { title: 'Assinar · The Sunday', robots: { index: false, follow: false } };
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 // The same header and footer as the new home, with links that work from this page.
 const home = PAGES.home;
@@ -20,11 +21,6 @@ const LINES: Record<string, [string, string]> = {
   semestral: ['Chega todo mês na sua casa, com frete incluso.', 'R$ 359,40 em até 12x'],
   mensal: ['Chega todo mês na sua casa.', 'Cancele quando quiser.'],
 };
-const PHOTOS: Record<string, string[]> = {
-  anual: ['ed-capas-lencol', 'ed-tres-capas-2', 'ed-capas-mesa-1', 'ed-banco-leitura', 'ed-capa-cafe'],
-  semestral: ['ed-capas-mesa-3', 'ed-tres-capas-1', 'ed-capas-mesa-2', 'ed-amigas-vitrine', 'ed-capa-cafe'],
-  mensal: ['ed-sobretudo', 'ed-capa-janeiro', 'ed-capas-mesa-2', 'ed-carrinho', 'ed-bolsa-marrom'],
-};
 const ORDER = ['anual', 'semestral', 'mensal'];
 
 export default async function Assinar({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -33,6 +29,7 @@ export default async function Assinar({ searchParams }: { searchParams: Promise<
   const id = ORDER.includes(q.plano || '') ? q.plano! : 'anual';
   const plan = plans.find((p) => p.id === id)!;
   const [l1, l2] = LINES[id];
+  const gallery = renderNova(PAGES[`assinar-${id}`], await readContent(`assinar-${id}`));
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
@@ -40,7 +37,8 @@ export default async function Assinar({ searchParams }: { searchParams: Promise<
       <div className="nova nv-buy-wrap">
         <main className="nv-buy">
           <section className="nv-buy-top">
-            <BuyGallery photos={PHOTOS[id].map((p) => `/assets/nova/${p}.webp`)} />
+            <div className="nv-buy-galw" dangerouslySetInnerHTML={{ __html: gallery }} />
+            <BuyGallery />
             <div className="nv-buy-info">
               <p className="nv-buy-k">Assinatura The Sunday</p>
               <h1 data-tt={id}>{plan.name}</h1>

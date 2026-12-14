@@ -41,8 +41,8 @@ const clean = (raw: any): SiteContent => {
 };
 export const cleanContent = clean;
 
-export const PAGE_KEYS = ['home', 'amostra', 'edicao-01', 'edicao-00', 'edicao-02'] as const;
-export const PAGE_PATH: Record<string, string> = { home: '/nova', amostra: '/nova/amostra', 'edicao-01': '/nova/edicao/01', 'edicao-00': '/nova/edicao/00', 'edicao-02': '/nova/edicao/02' };
+export const PAGE_KEYS = ['home', 'amostra', 'edicao-01', 'edicao-00', 'edicao-02', 'assinar-anual', 'assinar-semestral', 'assinar-mensal'] as const;
+export const PAGE_PATH: Record<string, string> = { home: '/nova', amostra: '/nova/amostra', 'edicao-01': '/nova/edicao/01', 'edicao-00': '/nova/edicao/00', 'edicao-02': '/nova/edicao/02', 'assinar-anual': '/nova/assinar', 'assinar-semestral': '/nova/assinar', 'assinar-mensal': '/nova/assinar' };
 const empty = (): SiteContent => ({ photos: {}, texts: {}, frames: {}, looks: {} });
 
 async function readAll(): Promise<Record<string, SiteContent>> {

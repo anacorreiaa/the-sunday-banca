@@ -1,19 +1,18 @@
 'use client';
-// Photos of the subscription page: one big photo and small ones to switch it.
-import { useState } from 'react';
+// Photos of the subscription page: the photos chosen in the editor, the first one big, the others to switch it.
+import { useEffect } from 'react';
 
-export default function BuyGallery({ photos }: { photos: string[] }) {
-  const [i, setI] = useState(0);
-  return (
-    <div className="nv-buy-gal">
-      <img className="nv-buy-main" src={photos[i]} alt="Edições da The Sunday" />
-      <div className="nv-buy-thumbs">
-        {photos.map((p, k) => (
-          <button key={p} type="button" onClick={() => setI(k)} aria-label={`Foto ${k + 1}`} aria-pressed={k === i}>
-            <img src={p} alt="" loading="lazy" />
-          </button>
-        ))}
-      </div>
-    </div>
-  );
+export default function BuyGallery() {
+  useEffect(() => {
+    const gal = document.querySelector<HTMLElement>('.nv-buy-galw [data-gal]');
+    const thumbs = Array.from(gal?.querySelectorAll<HTMLImageElement>('.nv-buy-thumbs img') || []);
+    if (!gal || !thumbs.length || gal.querySelector('.nv-buy-main')) return;
+    const main = document.createElement('img');
+    main.className = 'nv-buy-main'; main.alt = thumbs[0].alt; main.src = thumbs[0].src;
+    gal.prepend(main);
+    const pick = (t: HTMLImageElement) => { main.src = t.src; thumbs.forEach((x) => x.classList.toggle('is-on', x === t)); };
+    thumbs.forEach((t) => t.addEventListener('click', () => pick(t)));
+    pick(thumbs[0]);
+  }, []);
+  return null;
 }

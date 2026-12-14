@@ -10,7 +10,7 @@ import EditorLogin from '@/components/EditorLogin';
 export const metadata: Metadata = { title: 'Editar o site', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
 
-const LABELS: Record<string, string> = { home: 'Página inicial', amostra: 'Amostra', 'edicao-01': 'Edição Nº 01', 'edicao-00': 'Edição Nº 0', 'edicao-02': 'Edição Nº 02' };
+const LABELS: Record<string, string> = { home: 'Página inicial', amostra: 'Amostra', 'edicao-01': 'Edição Nº 01', 'edicao-00': 'Edição Nº 0', 'edicao-02': 'Edição Nº 02', 'assinar-anual': 'Assinar anual', 'assinar-semestral': 'Assinar semestral', 'assinar-mensal': 'Assinar mensal' };
 
 export default async function Editar({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
   const email = readToken((await cookies()).get(COOKIE)?.value);
