@@ -2110,3 +2110,6 @@ html { scroll-behavior: smooth; scroll-padding-top: 64px; }
   .nv-co { margin-top: 56px; padding-top: 32px; }
   .nv-co .co-sum { border-left: 0; padding-left: 0; padding-bottom: 28px; border-bottom: 1px solid rgba(27,39,65,.2); }
 }
+.nova .nv-buy-info h1[data-tt] { font-size: 64px !important; margin-bottom: 14px; }
+.nv-co .pf-opt { display: inline; margin-left: 4px; }
+@media (max-width: 860px) { .nova .nv-buy-info h1[data-tt] { font-size: 48px !important; } }
