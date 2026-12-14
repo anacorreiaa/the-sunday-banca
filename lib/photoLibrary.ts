@@ -1,5 +1,12 @@
 // Photos the site editor can choose from (public/assets/nova). Add new ones here.
 export const PHOTOS: string[] = [
+  "/assets/nova/ed-revistas-1.webp",
+  "/assets/nova/ed-revistas-2.webp",
+  "/assets/nova/ed-revistas-3.webp",
+  "/assets/nova/ed-revistas-4.webp",
+  "/assets/nova/ed-revistas-5.webp",
+  "/assets/nova/ed-revistas-6.webp",
+  "/assets/nova/ed-revistas-7.webp",
   "/assets/nova/ed-amigas-carrinho.webp",
   "/assets/nova/ed-amigas-vitrine.webp",
   "/assets/nova/ed-banco-leitura.webp",

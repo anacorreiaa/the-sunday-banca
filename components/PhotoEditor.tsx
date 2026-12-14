@@ -140,7 +140,7 @@ export default function PhotoEditor({ page, photos, initial }: { page: string; p
   const saveText = () => {
     if (textSlot === null) return;
     const span = document.querySelector<HTMLElement>(`#nova-edit span[data-tx="${textSlot}"]`);
-    if (span) span.textContent = draft;
+    if (span) { span.textContent = draft; span.style.whiteSpace = draft.includes('\n') ? 'pre-line' : ''; }
     setContent(keepLook({ ...content, texts: { ...content.texts, [textSlot]: draft } }));
     setTextSlot(null); setLookKey(null); setDirty(true); setState('idle');
   };
