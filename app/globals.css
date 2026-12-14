@@ -2042,3 +2042,28 @@ html { scroll-behavior: smooth; scroll-padding-top: 64px; }
 .co-3ds { display: block; width: 100%; height: 520px; border: 1px solid #ece3d6; border-radius: 4px; background: #fff; }
 @media (max-width: 600px) { .co-3ds { height: 600px; } }
 .store-hero-text .store-kick + p { margin-top: 12px; }
+
+/* Search page */
+.bx { min-height: 100vh; background: #F5EDD8; color: #1B2741; font-family: 'DM Sans', system-ui, sans-serif; }
+.bx-head { border-bottom: 1px solid #2B1D16; padding: 12px 20px; display: flex; justify-content: center; }
+.bx-head img { height: 56px; width: auto; display: block; }
+.bx-main { max-width: 760px; margin: 0 auto; padding: 48px 20px 96px; }
+.bx-main h1 { margin: 0 0 24px; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 52px; line-height: 1; }
+.bx-form { display: flex; gap: 10px; border-bottom: 2px solid #1B2741; padding-bottom: 8px; }
+.bx-form input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 18px; color: inherit; padding: 8px 0; outline: none; }
+.bx-form button { border: 0; background: none; font: inherit; font-size: 12px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: #1B2741; cursor: pointer; }
+.bx-sr { position: absolute; left: -9999px; }
+.bx-none { margin-top: 28px; font-family: 'Cormorant Garamond', serif; font-size: 22px; }
+.bx section { margin-top: 40px; }
+.bx h2 { margin: 0 0 8px; font-size: 12px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: #3C5170; }
+.bx ul { list-style: none; margin: 0; padding: 0; }
+.bx li a { display: block; padding: 14px 0; border-top: 1px solid rgba(27,39,65,.2); color: #1B2741; text-decoration: none; }
+.bx li strong { display: block; font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 23px; line-height: 1.2; }
+.bx li span { display: block; margin-top: 4px; font-size: 14px; color: #2B1D16; }
+.lg p, .lg li { font-size: 16px; line-height: 1.65; color: #2B1D16; }
+.lg h2 { margin: 36px 0 10px; }
+.lg ul { padding-left: 18px; list-style: disc; }
+.lg li { padding: 3px 0; }
+.lg a { color: #1B2741; }
+.lg-up { font-size: 13px !important; color: #3C5170 !important; margin-top: -8px; }
+.lg-contact { margin-top: 44px; padding-top: 20px; border-top: 1px solid rgba(27,39,65,.2); }
