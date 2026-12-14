@@ -21,6 +21,12 @@ export default function NovaSlides() {
       }, b * 1500);
       timers.push(start);
     });
+    // Endless strip: the photos are repeated once so the loop has no jump.
+    document.querySelectorAll<HTMLElement>('.nova .nv-pp').forEach((track) => {
+      if (track.classList.contains('loop')) return;
+      Array.from(track.children).forEach((c) => { const k = c.cloneNode(true) as HTMLElement; k.setAttribute('aria-hidden', 'true'); track.appendChild(k); });
+      track.classList.add('loop');
+    });
     return () => timers.forEach((t) => { clearTimeout(t); clearInterval(t); });
   }, []);
   return null;
