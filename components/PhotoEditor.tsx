@@ -8,7 +8,7 @@ const SANS = "'DM Sans', sans-serif";
 const label = (src: string) => src.split('/').pop()!.replace(/\.webp$/, '').replace(/^ed-/, '').replace(/-/g, ' ');
 type Content = { photos: Record<string, string>; texts: Record<string, string>; frames: Record<string, Frame> };
 
-export default function PhotoEditor({ photos, initial }: { photos: string[]; initial: Content }) {
+export default function PhotoEditor({ page, photos, initial }: { page: string; photos: string[]; initial: Content }) {
   const [content, setContent] = useState<Content>(initial);
   const [slot, setSlot] = useState<string | null>(null);
   const [textSlot, setTextSlot] = useState<string | null>(null);
@@ -103,7 +103,7 @@ export default function PhotoEditor({ photos, initial }: { photos: string[]; ini
 
   const save = async () => {
     setState('saving');
-    const r = await fetch('/api/nova-fotos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content }) }).catch(() => null);
+    const r = await fetch('/api/nova-fotos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ page, content }) }).catch(() => null);
     const ok = !!r && r.ok;
     setState(ok ? 'saved' : 'error'); if (ok) setDirty(false);
   };
@@ -116,9 +116,9 @@ export default function PhotoEditor({ photos, initial }: { photos: string[]; ini
   return (
     <>
       <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 1000, background: '#1B2741', color: '#F5EDD8', padding: '14px 20px', display: 'flex', gap: 22, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', font: `400 14px ${SANS}`, boxShadow: '0 -6px 20px rgba(0,0,0,.15)' }}>
-        <span>{state === 'saved' ? 'Salvo! Em até 1 minuto já aparece em thesunday.com.br/nova.' : state === 'error' ? 'Não consegui salvar. Tente de novo.' : 'Toque numa foto (borda tracejada) ou num texto (sublinhado) para trocar.'}</span>
+        <span>{state === 'saved' ? 'Salvo! Em até 1 minuto já aparece no site.' : state === 'error' ? 'Não consegui salvar. Tente de novo.' : 'Toque numa foto (borda tracejada) ou num texto (sublinhado) para trocar.'}</span>
         <span style={{ display: 'flex', gap: 22 }}>
-          <a href="/nova" target="_blank" rel="noopener" style={{ ...btn, textDecoration: 'none' }}>Ver o site</a>
+          <a href={{ home: '/nova', amostra: '/nova/amostra' }[page] || `/nova/edicao/${page.replace('edicao-', '')}`} target="_blank" rel="noopener" style={{ ...btn, textDecoration: 'none' }}>Ver o site</a>
           <button onClick={save} disabled={state === 'saving' || !dirty} style={{ ...btn, opacity: dirty ? 1 : 0.5 }}>{state === 'saving' ? 'Salvando…' : 'Salvar no site →'}</button>
         </span>
       </div>

@@ -35,22 +35,37 @@ const clean = (raw: any): SiteContent => {
 };
 export const cleanContent = clean;
 
-export async function readContent(): Promise<SiteContent> {
+export const PAGE_KEYS = ['home', 'amostra', 'edicao-01', 'edicao-00', 'edicao-02'] as const;
+export const PAGE_PATH: Record<string, string> = { home: '/nova', amostra: '/nova/amostra', 'edicao-01': '/nova/edicao/01', 'edicao-00': '/nova/edicao/00', 'edicao-02': '/nova/edicao/02' };
+const empty = (): SiteContent => ({ photos: {}, texts: {}, frames: {} });
+
+async function readAll(): Promise<Record<string, SiteContent>> {
   try {
     const b = await codeBlock();
-    const text = (b?.code?.rich_text || []).map((t: any) => t.plain_text || '').join('');
-    return clean(JSON.parse(text || '{}'));
+    const raw = JSON.parse((b?.code?.rich_text || []).map((t: any) => t.plain_text || '').join('') || '{}');
+    const pages = raw?.pages && typeof raw.pages === 'object' ? raw.pages : { home: raw };
+    const out: Record<string, SiteContent> = {};
+    for (const k of PAGE_KEYS) out[k] = pages[k] ? clean(pages[k]) : empty();
+    return out;
   } catch {
-    return { photos: {}, texts: {}, frames: {} };
+    return Object.fromEntries(PAGE_KEYS.map((k) => [k, empty()]));
   }
 }
 
-export async function writeContent(map: SiteContent) {
+export async function readContent(page = 'home'): Promise<SiteContent> {
+  return (await readAll())[page] || empty();
+}
+
+/** Saves one page's edits, keeping the other pages as they are. */
+export async function writeContent(page: string, content: SiteContent) {
+  if (!(PAGE_KEYS as readonly string[]).includes(page)) return false;
   const b = await codeBlock();
   if (!b) return false;
-  const text = JSON.stringify(map);
+  const all = await readAll();
+  all[page] = content;
+  const text = JSON.stringify({ pages: all });
   const chunks = text.match(/[\s\S]{1,1900}/g) || ['{}'];
-  const r = await notionApi(`blocks/${b.id}`, 'PATCH', { code: { language: 'json', rich_text: chunks.map((c) => ({ type: 'text', text: { content: c } })) } });
+  const r = await notionApi(`blocks/${b.id}`, 'PATCH', { code: { language: 'json', rich_text: chunks.map((x) => ({ type: 'text', text: { content: x } })) } });
   return !!r;
 }
 
