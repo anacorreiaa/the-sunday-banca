@@ -8,9 +8,9 @@ export const EDITORS = ['analuizacorreiasc@gmail.com', 'thesundaymagazineac@gmai
 export const isEditor = (email: string | null | undefined) => !!email && EDITORS.includes(email.trim().toLowerCase());
 
 export type PhotoMap = Record<string, string>;
-import { frameCss, type Frame } from './frame';
-export type { Frame };
-export type SiteContent = { photos: PhotoMap; texts: Record<string, string>; frames: Record<string, Frame> };
+import { frameCss, lookCss, type Frame, type Look } from './frame';
+export type { Frame, Look };
+export type SiteContent = { photos: PhotoMap; texts: Record<string, string>; frames: Record<string, Frame>; looks: Record<string, Look> };
 
 async function codeBlock() {
   const j = await notionApi(`blocks/${PAGE}/children?page_size=50`, 'GET');
@@ -19,25 +19,31 @@ async function codeBlock() {
 
 const clean = (raw: any): SiteContent => {
   // Old format: only photos, keyed by slot number.
-  const photosRaw = raw && typeof raw === 'object' && (raw.photos || raw.texts || raw.frames) ? raw.photos || {} : raw || {};
+  const photosRaw = raw && typeof raw === 'object' && (raw.photos || raw.texts || raw.frames || raw.looks) ? raw.photos || {} : raw || {};
   const textsRaw = raw?.texts || {};
   const photos: PhotoMap = {};
   const texts: Record<string, string> = {};
   const frames: Record<string, Frame> = {};
+  const looks: Record<string, Look> = {};
   const num = (v: unknown, lo: number, hi: number, d: number) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, Math.round(n * 100) / 100)) : d; };
   for (const [k, v] of Object.entries(raw?.frames || {})) if (/^\d{1,3}$/.test(k) && v && typeof v === 'object') {
     const f = v as Record<string, unknown>;
     frames[k] = { x: num(f.x, 0, 100, 50), y: num(f.y, 0, 100, 50), z: num(f.z, 1, 4, 1) };
   }
+  for (const [k, v] of Object.entries(raw?.looks || {})) if ((/^\d{1,4}$/.test(k) || /^tt-[a-z0-9]{1,20}$/.test(k)) && v && typeof v === 'object') {
+    const l = v as Record<string, unknown>;
+    const look = { s: num(l.s, 0.3, 4, 1), x: num(l.x, -1200, 1200, 0), y: num(l.y, -1200, 1200, 0) };
+    if (look.s !== 1 || look.x || look.y) looks[k] = look;
+  }
   for (const [k, v] of Object.entries(photosRaw)) if (/^\d{1,3}$/.test(k) && PHOTOS.includes(String(v))) photos[k] = String(v);
   for (const [k, v] of Object.entries(textsRaw)) if (/^\d{1,4}$/.test(k) && typeof v === 'string' && v.length <= 3000) texts[k] = v;
-  return { photos, texts, frames };
+  return { photos, texts, frames, looks };
 };
 export const cleanContent = clean;
 
 export const PAGE_KEYS = ['home', 'amostra', 'edicao-01', 'edicao-00', 'edicao-02'] as const;
 export const PAGE_PATH: Record<string, string> = { home: '/nova', amostra: '/nova/amostra', 'edicao-01': '/nova/edicao/01', 'edicao-00': '/nova/edicao/00', 'edicao-02': '/nova/edicao/02' };
-const empty = (): SiteContent => ({ photos: {}, texts: {}, frames: {} });
+const empty = (): SiteContent => ({ photos: {}, texts: {}, frames: {}, looks: {} });
 
 async function readAll(): Promise<Record<string, SiteContent>> {
   try {
@@ -85,12 +91,25 @@ export function applyPhotos(html: string, map: PhotoMap, frames: Record<string, 
 const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** Numbers every piece of text in the page (same order the browser sees) and swaps in the edited ones. */
-export function applyTexts(html: string, texts: Record<string, string>) {
+export function applyTexts(html: string, texts: Record<string, string>, looks: Record<string, Look> = {}) {
   let n = 0;
-  return html.replace(/>([^<]*[^\s<][^<]*)</g, (m) => {
+  return html.replace(/>([^<]*[^\s<][^<]*)</g, (m, t: string) => {
     const k = String(n++);
-    return texts[k] !== undefined ? `>${esc(texts[k])}<` : m;
+    const body = texts[k] !== undefined ? esc(texts[k]) : t;
+    const l = looks[k];
+    return l ? `><span data-lk="${l.s},${l.x},${l.y}" style="display: inline-block; max-width: 100%; ${lookCss(l)}">${body}</span><` : `>${body}<`;
   });
 }
 
-export const renderNova = (html: string, c: SiteContent) => applyPhotos(applyTexts(html, c.texts), c.photos, c.frames);
+/** Size and place of the titles (images in the new letter), keyed "tt-<name>". */
+export function applyTitleLooks(html: string, looks: Record<string, Look> = {}) {
+  return html.replace(/<(\w+) data-tt="([a-z0-9]+)"([^>]*)>/g, (m, tag: string, key: string, rest: string) => {
+    const l = looks[`tt-${key}`];
+    if (!l) return m;
+    const extra = lookCss(l);
+    const attrs = /style="/.test(rest) ? rest.replace(/style="([^"]*)"/, (_s, st: string) => `style="${st.replace(/;?\s*$/, ';')} ${extra}"`) : `${rest} style="${extra}"`;
+    return `<${tag} data-tt="${key}" data-lk="${l.s},${l.x},${l.y}"${attrs}>`;
+  });
+}
+
+export const renderNova = (html: string, c: SiteContent) => applyPhotos(applyTitleLooks(applyTexts(html, c.texts, c.looks), c.looks), c.photos, c.frames);

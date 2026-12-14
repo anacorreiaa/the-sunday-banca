@@ -1,15 +1,16 @@
 'use client';
-// Editor for the new home: tap a photo to pick another, tap a text to rewrite it, then save.
+// Editor for the new home: tap a photo to pick another, tap a text or title to rewrite it, resize it or move it, then save.
 // The site updates in about a minute. Text pieces are numbered in page order, the same way the server does.
 import { useEffect, useRef, useState } from 'react';
-import { frameCss, type Frame } from '@/lib/frame';
+import { frameCss, lookCss, type Frame, type Look } from '@/lib/frame';
 
 const SANS = "'DM Sans', sans-serif";
 const label = (src: string) => src.split('/').pop()!.replace(/\.webp$/, '').replace(/^ed-/, '').replace(/-/g, ' ');
-type Content = { photos: Record<string, string>; texts: Record<string, string>; frames: Record<string, Frame> };
+type Content = { photos: Record<string, string>; texts: Record<string, string>; frames: Record<string, Frame>; looks: Record<string, Look> };
+const NORMAL: Look = { s: 1, x: 0, y: 0 };
 
 export default function PhotoEditor({ page, photos, initial }: { page: string; photos: string[]; initial: Content }) {
-  const [content, setContent] = useState<Content>(initial);
+  const [content, setContent] = useState<Content>({ ...initial, looks: initial.looks || {} });
   const [slot, setSlot] = useState<string | null>(null);
   const [textSlot, setTextSlot] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
@@ -18,6 +19,45 @@ export default function PhotoEditor({ page, photos, initial }: { page: string; p
   const loaded = useRef<Record<string, string>>({});
   const baseStyle = useRef<Record<string, string>>({});
   const [adjust, setAdjust] = useState<string | null>(null);
+  // Size and place of a text ("12") or a title ("tt-hero").
+  const [lookKey, setLookKey] = useState<string | null>(null);
+  const [look, setLook] = useState<Look>(NORMAL);
+  const lookBase = useRef<Record<string, string>>({});
+  const lookEl = (k: string): HTMLElement | null => {
+    if (k.startsWith('tt-')) return document.querySelector<HTMLElement>(`#nova-edit [data-tt="${k.slice(3)}"]`);
+    const span = document.querySelector<HTMLElement>(`#nova-edit span[data-tx="${k}"]`);
+    if (!span) return null;
+    const parent = span.parentElement;
+    if (parent?.matches('span[data-lk]') && parent.childNodes.length === 1) return parent;
+    const wrap = document.createElement('span');
+    wrap.dataset.lk = '1,0,0';
+    span.parentNode?.insertBefore(wrap, span); wrap.appendChild(span);
+    lookBase.current[k] = 'display: inline-block; max-width: 100%;';
+    return wrap;
+  };
+  const paintLook = (k: string, l: Look) => {
+    const el = lookEl(k); if (!el) return;
+    if (lookBase.current[k] === undefined) {
+      const saved = el.dataset.lk?.split(',').map(Number);
+      const extra = saved && saved.length === 3 ? lookCss({ s: saved[0], x: saved[1], y: saved[2] }) : '';
+      lookBase.current[k] = (el.getAttribute('style') || '').replace(extra, '');
+    }
+    el.setAttribute('style', `${lookBase.current[k]}; ${l.s === 1 && !l.x && !l.y ? '' : lookCss(l)}`);
+  };
+  const openLook = (k: string) => {
+    setLookKey(k); setLook(content.looks[k] || NORMAL);
+    // Bring it to the top of the screen, so it stays visible above the controls.
+    const el = k.startsWith('tt-') ? lookEl(k) : document.querySelector<HTMLElement>(`#nova-edit span[data-tx="${k}"]`);
+    if (el) window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - 24, behavior: 'smooth' });
+  };
+  const moveLook = (l: Look) => { setLook(l); if (lookKey !== null) paintLook(lookKey, l); };
+  const keepLook = (next: Content) => {
+    if (lookKey === null) return next;
+    const looks = { ...next.looks };
+    if (look.s === 1 && !look.x && !look.y) delete looks[lookKey]; else looks[lookKey] = look;
+    return { ...next, looks };
+  };
+  const [title, setTitle] = useState<string | null>(null);
   const [frame, setFrame] = useState<Frame>({ x: 50, y: 50, z: 1 });
   const imgOf = (k: string) => document.querySelector<HTMLImageElement>(`#nova-edit img[data-slot="${k}"]`);
   // Applies the framing on the page right away, starting from the photo's own style.
@@ -27,6 +67,8 @@ export default function PhotoEditor({ page, photos, initial }: { page: string; p
     img.style.outline = '2px dashed rgba(176,54,47,.75)'; img.style.outlineOffset = '-6px'; img.style.cursor = 'pointer';
   };
 
+  const openLookRef = useRef(openLook);
+  openLookRef.current = openLook;
   useEffect(() => {
     const root = document.getElementById('nova-edit');
     if (!root) return;
@@ -54,8 +96,10 @@ export default function PhotoEditor({ page, photos, initial }: { page: string; p
     const onClick = (e: MouseEvent) => {
       const t = e.target as HTMLElement;
       if (t.closest('a, button, form')) e.preventDefault();
+      const tt = t.closest('[data-tt]') as HTMLElement | null;
+      if (tt) { e.preventDefault(); setTitle(tt.dataset.tt!); openLookRef.current(`tt-${tt.dataset.tt}`); return; }
       const tx = t.closest('span[data-tx]') as HTMLElement | null;
-      if (tx) { setTextSlot(tx.dataset.tx!); setDraft(tx.textContent || ''); return; }
+      if (tx) { setTextSlot(tx.dataset.tx!); setDraft(tx.textContent || ''); openLookRef.current(tx.dataset.tx!); return; }
       // Photos under a text overlay (like the top one) are found by position.
       const img = (t.closest('img[data-slot]') as HTMLImageElement | null)
         || (document.elementsFromPoint(e.clientX, e.clientY).find((el) => el.matches?.('#nova-edit img[data-slot]')) as HTMLImageElement | undefined) || null;
@@ -97,8 +141,12 @@ export default function PhotoEditor({ page, photos, initial }: { page: string; p
     if (textSlot === null) return;
     const span = document.querySelector<HTMLElement>(`#nova-edit span[data-tx="${textSlot}"]`);
     if (span) span.textContent = draft;
-    setContent({ ...content, texts: { ...content.texts, [textSlot]: draft } });
-    setTextSlot(null); setDirty(true); setState('idle');
+    setContent(keepLook({ ...content, texts: { ...content.texts, [textSlot]: draft } }));
+    setTextSlot(null); setLookKey(null); setDirty(true); setState('idle');
+  };
+  const closeText = () => { if (lookKey !== null) paintLook(lookKey, content.looks[lookKey] || NORMAL); setTextSlot(null); setTitle(null); setLookKey(null); };
+  const saveTitle = () => {
+    setContent(keepLook(content)); setTitle(null); setLookKey(null); setDirty(true); setState('idle');
   };
 
   const save = async () => {
@@ -108,6 +156,18 @@ export default function PhotoEditor({ page, photos, initial }: { page: string; p
     setState(ok ? 'saved' : 'error'); if (ok) setDirty(false);
   };
 
+  const lookSliders = (
+    <div style={{ marginTop: 18 }}>
+      {([['Tamanho', 's', 0.3, 3, 0.05], ['Para os lados', 'x', -400, 400, 2], ['Para cima e para baixo', 'y', -300, 300, 2]] as const).map(([name, key, min, max, step]) => (
+        <label key={key} style={{ display: 'block', font: `500 11px ${SANS}`, letterSpacing: '.14em', textTransform: 'uppercase', color: '#1B2741', marginBottom: 10 }}>
+          {name}{key === 's' ? ` · ${Math.round(look.s * 100)}%` : ''}
+          <input type="range" min={min} max={max} step={step} value={look[key]} onChange={(e) => moveLook({ ...look, [key]: Number(e.target.value) })}
+            style={{ display: 'block', width: '100%', marginTop: 6, accentColor: '#1B2741' }} />
+        </label>
+      ))}
+      <button onClick={() => moveLook(NORMAL)} style={{ background: 'none', border: 0, borderBottom: '1px solid currentColor', color: '#1B2741', font: `500 12px ${SANS}`, letterSpacing: '.14em', textTransform: 'uppercase', padding: '0 0 5px', cursor: 'pointer' }}>Tamanho e lugar originais</button>
+    </div>
+  );
   const btn: React.CSSProperties = { background: 'none', border: 0, borderBottom: '1px solid currentColor', color: '#F5EDD8', font: `500 12px ${SANS}`, letterSpacing: '.14em', textTransform: 'uppercase', padding: '0 0 5px', cursor: 'pointer' };
   const dark = { ...btn, color: '#1B2741' };
   const sheet: React.CSSProperties = { background: '#F5EDD8', width: '100%', maxWidth: 1100, maxHeight: '82vh', overflowY: 'auto', borderRadius: '18px 18px 0 0', padding: 20 };
@@ -116,7 +176,7 @@ export default function PhotoEditor({ page, photos, initial }: { page: string; p
   return (
     <>
       <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 1000, background: '#1B2741', color: '#F5EDD8', padding: '14px 20px', display: 'flex', gap: 22, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', font: `400 14px ${SANS}`, boxShadow: '0 -6px 20px rgba(0,0,0,.15)' }}>
-        <span>{state === 'saved' ? 'Salvo! Em até 1 minuto já aparece no site.' : state === 'error' ? 'Não consegui salvar. Tente de novo.' : 'Toque numa foto (borda tracejada) ou num texto (sublinhado) para trocar.'}</span>
+        <span>{state === 'saved' ? 'Salvo! Em até 1 minuto já aparece no site.' : state === 'error' ? 'Não consegui salvar. Tente de novo.' : 'Toque numa foto, num texto ou num título para trocar, mudar o tamanho ou mover.'}</span>
         <span style={{ display: 'flex', gap: 22 }}>
           <a href={{ home: '/nova', amostra: '/nova/amostra' }[page] || `/nova/edicao/${page.replace('edicao-', '')}`} target="_blank" rel="noopener" style={{ ...btn, textDecoration: 'none' }}>Ver o site</a>
           <button onClick={save} disabled={state === 'saving' || !dirty} style={{ ...btn, opacity: dirty ? 1 : 0.5 }}>{state === 'saving' ? 'Salvando…' : 'Salvar no site →'}</button>
@@ -146,17 +206,32 @@ export default function PhotoEditor({ page, photos, initial }: { page: string; p
         </div>
       )}
 
+      {title !== null && (
+        <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 1002, display: 'flex', justifyContent: 'center' }}>
+          <div style={{ ...sheet, maxWidth: 620, maxHeight: '48vh', padding: '14px 20px', boxShadow: '0 -8px 24px rgba(27,39,65,.2)' }}>
+            <span style={{ font: "400 26px 'Cormorant Garamond', serif", color: '#1B2741' }}>Título</span>
+            <p style={{ font: `400 13px ${SANS}`, color: '#3C5170', margin: '6px 0 0' }}>Mude o tamanho e o lugar. Para trocar as palavras deste título, peça ao Claude.</p>
+            {lookSliders}
+            <div style={{ display: 'flex', gap: 22, marginTop: 16 }}>
+              <button onClick={saveTitle} style={dark}>Pronto →</button>
+              <button onClick={closeText} style={dark}>Cancelar</button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {textSlot !== null && (
-        <div onClick={() => setTextSlot(null)} style={backdrop}>
-          <div onClick={(e) => e.stopPropagation()} style={{ ...sheet, maxWidth: 680 }}>
+        <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 1002, display: 'flex', justifyContent: 'center' }}>
+          <div style={{ ...sheet, maxWidth: 680, maxHeight: '52vh', padding: '14px 20px', boxShadow: '0 -8px 24px rgba(27,39,65,.2)' }}>
             <span style={{ font: "400 26px 'Cormorant Garamond', serif", color: '#1B2741' }}>Editar o texto</span>
-            <textarea value={draft} onChange={(e) => setDraft(e.target.value)} autoFocus rows={Math.min(10, Math.max(3, Math.ceil(draft.length / 45)))}
+            <textarea value={draft} onChange={(e) => setDraft(e.target.value)} autoFocus rows={Math.min(6, Math.max(2, Math.ceil(draft.length / 45)))}
               style={{ display: 'block', width: '100%', marginTop: 14, padding: 12, border: '1px solid rgba(27,39,65,.3)', borderRadius: 6, background: '#fffdf7', font: `400 16px ${SANS}`, color: '#1B2741', lineHeight: 1.5, resize: 'vertical' }} />
             <div style={{ display: 'flex', gap: 22, marginTop: 16, flexWrap: 'wrap' }}>
               <button onClick={saveText} style={dark}>Usar este texto →</button>
               <button onClick={() => setDraft(loaded.current[textSlot] || '')} style={dark}>Desfazer</button>
-              <button onClick={() => setTextSlot(null)} style={dark}>Fechar</button>
+              <button onClick={closeText} style={dark}>Fechar</button>
             </div>
+            {lookSliders}
           </div>
         </div>
       )}
