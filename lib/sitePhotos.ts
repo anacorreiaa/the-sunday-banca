@@ -95,7 +95,8 @@ export function applyTexts(html: string, texts: Record<string, string>, looks: R
   let n = 0;
   return html.replace(/>([^<]*[^\s<][^<]*)</g, (m, t: string) => {
     const k = String(n++);
-    const body = texts[k] !== undefined ? esc(texts[k]) : t;
+    // An emptied text keeps an invisible character, so the numbering of the texts after it stays the same.
+    const body = texts[k] !== undefined ? esc(texts[k]) || '\u200b' : t;
     const l = looks[k];
     return l ? `><span data-lk="${l.s},${l.x},${l.y}" style="display: inline-block; max-width: 100%; ${lookCss(l)}">${body}</span><` : `>${body}<`;
   });
