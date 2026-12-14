@@ -11,7 +11,7 @@ type Plan = { id: string; name: string; price: string; per: string; desc: string
 const brl = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
 
-export default function Checkout({ plan, fixedFrete }: { plan: Plan; fixedFrete: number }) {
+export default function Checkout({ plan, fixedFrete, changeHref = '/assinatura#planos' }: { plan: Plan; fixedFrete: number; changeHref?: string }) {
   const [f, setF] = useState({ nome: '', email: '', whatsapp: '', cep: '', rua: '', numero: '', complemento: '', bairro: '', cidade: '', uf: '' });
   const [state, setState] = useState<'idle' | 'sending' | 'error'>('idle');
   const [area, setArea] = useState<'ok' | 'out' | 'unknown' | 'loading' | null>(null);
@@ -110,7 +110,7 @@ export default function Checkout({ plan, fixedFrete }: { plan: Plan; fixedFrete:
         {plan.renews && <p className="co-note">Renova todo mês. Cancele quando quiser.</p>}
         {plan.gifts && <p className="store-gifts"><b>Black Friday:</b> vem com {plan.gifts.join(', ').replace(/, ([^,]*)$/, ' e $1').toLowerCase()}</p>}
         <p className="co-note">Você vai receber a edição de <strong>{publication.nextEdition.month}</strong>.</p>
-        <a className="co-change" href="/assinatura#planos">Trocar de plano</a>
+        <a className="co-change" href={changeHref}>Trocar de plano</a>
       </aside>
 
       <section className="co-main">

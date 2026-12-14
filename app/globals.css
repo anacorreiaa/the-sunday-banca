@@ -2067,3 +2067,46 @@ html { scroll-behavior: smooth; scroll-padding-top: 64px; }
 .lg a { color: #1B2741; }
 .lg-up { font-size: 13px !important; color: #3C5170 !important; margin-top: -8px; }
 .lg-contact { margin-top: 44px; padding-top: 20px; border-top: 1px solid rgba(27,39,65,.2); }
+
+/* ——— New site: subscription page (/nova/assinar) ——— */
+.nv-buy-wrap { background: #F5EDD8; color: #1B2741; font-family: 'DM Sans', sans-serif; }
+.nv-buy { max-width: 1280px; margin: 0 auto; padding: 56px 32px 96px; }
+.nv-buy-top { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 64px; align-items: start; }
+.nv-buy-main { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.nv-buy-thumbs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.nv-buy-thumbs button { padding: 0; border: 0; background: none; cursor: pointer; opacity: .55; transition: opacity .2s; }
+.nv-buy-thumbs button[aria-pressed='true'], .nv-buy-thumbs button:hover { opacity: 1; }
+.nv-buy-thumbs img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+.nv-buy-info { padding-top: 12px; }
+.nv-buy-k { margin: 0 0 18px; font-size: 12px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: #3C5170; }
+.nv-buy-info h1 { margin: 0 0 18px; font-size: 56px; }
+.nv-buy-price { margin: 0 0 18px; font-size: 16px; } .nv-buy-price b { font-size: 30px; font-weight: 500; }
+.nv-buy-l1 { margin: 0 0 4px; font-size: 17px; } .nv-buy-l2 { margin: 0; font-size: 14px; color: #3C5170; }
+.nv-buy-plans { display: flex; gap: 28px; margin: 36px 0 32px; font-size: 13px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
+.nv-buy-plans a { color: #3C5170; text-decoration: none; padding-bottom: 5px; border-bottom: 1px solid transparent; }
+.nv-buy-plans a[aria-current='page'] { color: #1B2741; border-bottom-color: #1B2741; }
+.nv-buy-go { display: inline-block; background: #1B2741; color: #F5EDD8 !important; text-decoration: none; padding: 16px 34px; border-radius: 999px; font-size: 13px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
+.nv-buy-note { margin: 18px 0 0; font-size: 13px; color: #3C5170; }
+.nv-co { margin-top: 96px; padding-top: 48px; border-top: 1px solid rgba(27,39,65,.25); scroll-margin-top: 24px; }
+.nv-co, .nv-co * { font-family: 'DM Sans', sans-serif !important; }
+.nv-co .co-grid { gap: 56px; }
+.nv-co .co-sum, .nv-co .co-step { background: transparent; box-shadow: none; border-radius: 0; padding: 0; }
+.nv-co .co-sum { border-left: 1px solid rgba(27,39,65,.2); padding-left: 32px; }
+.nv-co .co-step + .co-step { margin-top: 40px; padding-top: 40px; border-top: 1px solid rgba(27,39,65,.2); }
+.nv-co .co-step h2, .nv-co .co-plan h2 { font-weight: 500; color: #1B2741; font-size: 20px; }
+.nv-co .co-step h2 span { background: #1B2741; color: #F5EDD8; }
+.nv-co .co-plan img { border-radius: 0; }
+.nv-co .co-k, .nv-co .pf-grid label { color: #3C5170; }
+.nv-co .co-lines dd, .nv-co .co-total dt { color: #1B2741 !important; }
+.nv-co .pf-grid input, .nv-co .pf-grid select { border: 0; border-bottom: 1px solid rgba(27,39,65,.35); border-radius: 0; background: transparent; padding: 8px 2px; color: #1B2741; }
+.nv-co .pf-grid input:focus, .nv-co .pf-grid select:focus { border-bottom-color: #1B2741; }
+.nv-co .ps-pay { background: #1B2741; color: #F5EDD8; border-radius: 999px; box-shadow: none; font-size: 13px; letter-spacing: .14em; min-height: 52px; }
+.nv-co .co-change, .nv-co .co-edit { color: #1B2741; }
+@media (max-width: 860px) {
+  .nv-buy { padding: 24px 16px 64px; }
+  .nv-buy-top { grid-template-columns: 1fr; gap: 28px; }
+  .nv-buy-info h1 { font-size: 40px; }
+  .nv-buy-go { display: block; text-align: center; }
+  .nv-co { margin-top: 56px; padding-top: 32px; }
+  .nv-co .co-sum { border-left: 0; padding-left: 0; padding-bottom: 28px; border-bottom: 1px solid rgba(27,39,65,.2); }
+}
