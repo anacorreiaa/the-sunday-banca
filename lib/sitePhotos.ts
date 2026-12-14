@@ -8,26 +8,36 @@ export const EDITORS = ['analuizacorreiasc@gmail.com', 'thesundaymagazineac@gmai
 export const isEditor = (email: string | null | undefined) => !!email && EDITORS.includes(email.trim().toLowerCase());
 
 export type PhotoMap = Record<string, string>;
+export type SiteContent = { photos: PhotoMap; texts: Record<string, string> };
 
 async function codeBlock() {
   const j = await notionApi(`blocks/${PAGE}/children?page_size=50`, 'GET');
   return ((j?.results || []) as any[]).find((b) => b.type === 'code') || null;
 }
 
-export async function readPhotos(): Promise<PhotoMap> {
+const clean = (raw: any): SiteContent => {
+  // Old format: only photos, keyed by slot number.
+  const photosRaw = raw && typeof raw === 'object' && (raw.photos || raw.texts) ? raw.photos || {} : raw || {};
+  const textsRaw = raw?.texts || {};
+  const photos: PhotoMap = {};
+  const texts: Record<string, string> = {};
+  for (const [k, v] of Object.entries(photosRaw)) if (/^\d{1,3}$/.test(k) && PHOTOS.includes(String(v))) photos[k] = String(v);
+  for (const [k, v] of Object.entries(textsRaw)) if (/^\d{1,4}$/.test(k) && typeof v === 'string' && v.length <= 3000) texts[k] = v;
+  return { photos, texts };
+};
+export const cleanContent = clean;
+
+export async function readContent(): Promise<SiteContent> {
   try {
     const b = await codeBlock();
     const text = (b?.code?.rich_text || []).map((t: any) => t.plain_text || '').join('');
-    const raw = JSON.parse(text || '{}');
-    const out: PhotoMap = {};
-    for (const [k, v] of Object.entries(raw)) if (/^\d{1,3}$/.test(k) && PHOTOS.includes(String(v))) out[k] = String(v);
-    return out;
+    return clean(JSON.parse(text || '{}'));
   } catch {
-    return {};
+    return { photos: {}, texts: {} };
   }
 }
 
-export async function writePhotos(map: PhotoMap) {
+export async function writeContent(map: SiteContent) {
   const b = await codeBlock();
   if (!b) return false;
   const text = JSON.stringify(map);
@@ -45,3 +55,16 @@ export function applyPhotos(html: string, map: PhotoMap) {
     return `<img data-slot="${slot}" data-original="${src}" src="${chosen}"`;
   });
 }
+
+const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** Numbers every piece of text in the page (same order the browser sees) and swaps in the edited ones. */
+export function applyTexts(html: string, texts: Record<string, string>) {
+  let n = 0;
+  return html.replace(/>([^<]*[^\s<][^<]*)</g, (m) => {
+    const k = String(n++);
+    return texts[k] !== undefined ? `>${esc(texts[k])}<` : m;
+  });
+}
+
+export const renderNova = (html: string, c: SiteContent) => applyPhotos(applyTexts(html, c.texts), c.photos);

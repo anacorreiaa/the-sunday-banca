@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { CSS, HTML } from '../design';
-import { applyPhotos, isEditor, readPhotos } from '@/lib/sitePhotos';
+import { isEditor, readContent, renderNova } from '@/lib/sitePhotos';
 import { PHOTOS } from '@/lib/photoLibrary';
 import { COOKIE, readToken } from '@/lib/session';
 import PhotoEditor from '@/components/PhotoEditor';
@@ -13,12 +13,12 @@ export const dynamic = 'force-dynamic';
 export default async function EditarNova() {
   const email = readToken((await cookies()).get(COOKIE)?.value);
   if (!isEditor(email)) return <EditorLogin />;
-  const map = await readPhotos();
+  const content = await readContent();
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
-      <PhotoEditor photos={PHOTOS} initial={map} />
-      <div className="nova" id="nova-edit" dangerouslySetInnerHTML={{ __html: applyPhotos(HTML, map) }} />
+      <PhotoEditor photos={PHOTOS} initial={content} />
+      <div className="nova" id="nova-edit" dangerouslySetInnerHTML={{ __html: renderNova(HTML, content) }} />
     </>
   );
 }

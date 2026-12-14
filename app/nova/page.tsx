@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { CSS, HTML } from './design';
-import { applyPhotos, readPhotos } from '@/lib/sitePhotos';
+import { readContent, renderNova } from '@/lib/sitePhotos';
 
 // Preview of the new home (Versão C). Not indexed until it replaces "/".
 export const metadata: Metadata = {
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export const revalidate = 60;
 
 export default async function NovaHome() {
-  const html = applyPhotos(HTML, await readPhotos());
+  const html = renderNova(HTML, await readContent());
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
