@@ -26,6 +26,7 @@ export const PHOTOS: string[] = [
   "/assets/nova/anfitrias-carteirinhas.webp",
   "/assets/nova/capa-edicao-00.webp",
   "/assets/nova/capa-edicao-01.webp",
+  "/assets/nova/capa-edicao-02.webp",
   "/assets/nova/edicoes-anteriores.webp",
   "/assets/nova/hero-edicoes-na-mesa.webp",
   "/assets/nova/ig-bag.webp",
