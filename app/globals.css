@@ -2308,7 +2308,9 @@ html,body{overflow-x:hidden}
   .nova .nv-hero-frase { font-size: 17px !important; margin-top: 20px !important; }
 }
 /* Capa (opção 1): "The Sunday" grande e centralizado sobre a foto, no desktop */
-.nova .nv-hero-mark { filter: brightness(0) invert(.98); }
+.nova .nv-hero-mark { filter: brightness(0) invert(.98) drop-shadow(0 2px 18px rgba(20,14,10,.5)); }
+.nova .nv-hero-frase { text-shadow: 0 1px 14px rgba(20,14,10,.7), 0 0 3px rgba(20,14,10,.5); }
+.nova .nv-hero-c .nv-q { text-shadow: 0 1px 10px rgba(20,14,10,.7); }
 @media (min-width: 761px) {
   .nova:not(#nova-edit):has(.nv-hero) > div { position: relative; }
   .nova:not(#nova-edit):has(.nv-hero) header { position: absolute; top: 0; left: 0; right: 0; z-index: 20; border: 0 !important; background: linear-gradient(180deg, rgba(20,14,10,.5), rgba(20,14,10,0)) !important; }
