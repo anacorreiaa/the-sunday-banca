@@ -2281,3 +2281,9 @@ html,body{overflow-x:hidden}
 .nv-ab-write .ab-two p, .nv-ab-write p { font-family: 'Lato Nova', sans-serif !important; }
 @media (max-width: 760px) { .nv-ab-top h1[data-tt] { font-size: 40px !important; } .nova #planos a[href*="assinar?plano"][style*="align-self"] { letter-spacing: .03em !important; font-size: 8.5px !important; } }
 .nv-ab-write h2 { font-family: 'Lato Nova', sans-serif !important; font-size: 32px !important; line-height: 1.2 !important; } @media (max-width: 760px) { .nv-ab-write h2 { font-size: 24px !important; } .nv-ab-write .ab-format { padding: 0 !important; } }
+.nova [data-tt="minha"] { background-image: url(/assets/nova/titulos/t-minha.webp); aspect-ratio: 1188/173; width: calc(1188em / 200); }
+.nova.nv-ac .ac-h1[data-tt], .nv-ac .ac-h1[data-tt] { font-size: 56px !important; margin: 0 0 28px; font-style: normal; }
+.nv-ac .ac-card h2 { font-family: 'Lato Nova', sans-serif !important; font-weight: 400 !important; font-size: 22px !important; line-height: 1.3; margin: 0 0 8px; }
+.nv-ac .ac-card p, .nv-ac .ac-muted { font-size: 15px; }
+.nv-ac .ps-pay { border-radius: 999px; background: #1B2741; color: #F5EDD8; font-size: 12px; letter-spacing: .14em; min-height: 50px; }
+@media (max-width: 760px) { .nv-ac .ac-h1[data-tt] { font-size: 38px !important; } .nv-ac .ac-card h2 { font-size: 19px !important; } }

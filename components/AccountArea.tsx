@@ -64,7 +64,7 @@ export default async function AccountArea({ email, expired, nova = false }: { em
   return (
 <main className={nova ? 'ac-page nv-ac' : 'ac-page'}>
         <p className="ac-k">Área da assinante</p>
-        <h1 className="ac-h1">Minha assinatura</h1>
+        {nova ? <h1 className="ac-h1" data-tt="minha">Minha assinatura</h1> : <h1 className="ac-h1">Minha assinatura</h1>}
         {!email && <AccountLogin expired={expired} para={nova ? 'nova' : ''} />}
         {email && (
           <>

@@ -8,7 +8,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import muralPhotos from '@/lib/mural.json';
 
 // The month's puzzle photo first, then every photo on the mural: changing the mural changes these too.
-const PHOTOS = ['assets/puzzle.webp', ...(muralPhotos as string[])];
+const PHOTOS = ['assets/puzzle.webp', ...(muralPhotos as string[])].map((p) => (p.startsWith('/') ? p : '/' + p));
 const SIZES = [
   { label: '12 peças', cols: 3, rows: 4 },
   { label: '20 peças', cols: 4, rows: 5 },
