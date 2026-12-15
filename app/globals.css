@@ -2113,3 +2113,63 @@ html { scroll-behavior: smooth; scroll-padding-top: 64px; }
 .nova .nv-buy-info h1[data-tt] { font-size: 64px !important; margin-bottom: 14px; }
 .nv-co .pf-opt { display: inline; margin-left: 4px; }
 @media (max-width: 860px) { .nova .nv-buy-info h1[data-tt] { font-size: 48px !important; } }
+
+/* Site novo no celular: tamanhos menores, nada saindo da tela */
+@media (max-width: 760px){
+html,body{overflow-x:hidden}
+.nova{overflow-x:clip}
+.nova img{max-width:100%}
+.nova [data-tt]{max-width:100%!important}
+.nova .nv-head{padding:10px 16px!important;row-gap:6px!important}
+.nova .nv-logo img{height:44px!important}
+.nova .nv-nav{flex-wrap:wrap!important;justify-content:center!important;gap:4px 16px!important;font-size:10px!important;letter-spacing:.12em!important;overflow:visible!important}
+.nova .nv-icons a{width:36px!important;height:36px!important}
+.nova section>div,.nova section[style*="padding:"],.nova footer>div{padding-left:20px!important;padding-right:20px!important}
+.nova section[style*="padding: 128px"]{padding-top:64px!important}
+.nova section[style*="padding: 104px"]{padding-top:56px!important}
+.nova section[style*="margin-top: 104px"],.nova footer[style*="margin-top: 104px"]{margin-top:56px!important}
+.nova #planos{margin-top:24px!important}
+.nova #planos>div{padding-top:32px!important;padding-bottom:40px!important}
+.nova .nv-hero{height:auto!important;aspect-ratio:4/5}
+.nova .nv-hero>div:last-child{padding-bottom:28px!important}
+.nova .nv-hero h1{font-size:26px!important}
+.nova .nv-hero p{font-size:10px!important;margin-bottom:10px!important}
+.nova .nv-hero h1+div{height:18px!important}
+.nova .nv-hero .nv-q{font-size:11px!important}
+.nova h2[data-tt]{font-size:32px!important}
+.nova h2[data-tt]+a,.nova h2[data-tt]+span{font-size:12px!important;white-space:nowrap;flex-shrink:0}
+.nova div[style*="margin-bottom: 48px"]{margin-bottom:24px!important;padding-bottom:12px!important}
+.nova a[style*="display: block"]>span[style*="font-size: 20px"]{font-size:15px!important;margin-top:6px!important}
+.nova a[style*="display: block"]>span[style*="font-size: 16px"]{font-size:13px!important}
+.nova a[style*="display: block"]>span[style*="font-size: 14px"]{font-size:12px!important;margin-top:12px!important}
+.nova div[style*="grid-template-columns: repeat(4"]{gap:24px 14px!important}
+.nova #planos div[style*="grid-template-columns: repeat(3"]{gap:40px!important}
+.nova #planos img{aspect-ratio:16/10!important;margin-bottom:14px!important}
+.nova .nv-pt{font-size:30px!important}
+.nova #planos b{font-size:21px!important}
+.nova #planos p[style*="margin: 10px 0 22px"]{margin:6px 0 12px!important}
+.nova #planos div[style*="flex: 1"]{margin-bottom:16px!important}
+.nova #planos p[style*="font-size: 16px"]{font-size:14px!important}
+.nova #planos a[href*="assinar?plano"][style*="align-self"]{font-size:11px!important}
+.nova .nv-band img{height:240px!important}
+.nova img[src*="anfitrias"]{flex:0 0 auto!important;width:72%!important;margin:0 auto}
+.nova section[style*="gap: 56px"],.nova #presente>div{gap:24px!important}
+.nova p[style*="font-size: 19px"]{font-size:15px!important;line-height:1.55!important}
+.nova [data-tt="assinatura"]{font-size:22px!important}
+.nova #presente div[style*="padding: 72px 0"]{padding:8px 0!important}
+.nova #presente img{height:280px!important;flex-basis:100%!important}
+.nova footer img{height:60px!important}
+.nova footer p{font-size:15px!important}
+.nova footer div[style*="gap: 48px"]{gap:28px!important;padding-top:40px!important}
+.nova footer div[style*="flex-direction: column"]{font-size:13px!important;gap:8px!important}
+}
+@media (max-width: 760px){
+.nova div[style*="margin-bottom: 48px"]{flex-wrap:wrap!important;row-gap:8px!important}
+.nova div[style*="margin-bottom: 48px"]>h2[data-tt]+a,.nova div[style*="margin-bottom: 48px"]>h2[data-tt]+span{margin-left:auto}
+.nova .nv-buy{padding:16px 20px 48px!important}
+.nova .nv-buy-info h1[data-tt]{font-size:36px!important}
+.nova .nv-buy-price b{font-size:24px!important}
+.nova .nv-buy-plans{margin:22px 0 20px!important;gap:20px!important;font-size:11px!important}
+.nova .nv-buy-main{aspect-ratio:1/1!important}
+}
+@media (max-width: 760px){.nv-co .co-step h2,.nv-co .co-plan h2{font-size:18px!important;line-height:1.3!important}.nv-co{margin-top:40px!important}}
