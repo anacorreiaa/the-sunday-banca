@@ -283,7 +283,7 @@ export default function Jigsaw() {
         {won && (
           <div className="jigsaw-won" role="status">
             <p>Pronto, você montou!!!</p>
-            <button type="button" className="game-btn" onClick={nextPhoto}>Nova imagem →</button>
+            <button type="button" className="game-btn" onClick={nextPhoto}>Nova imagem</button>
           </div>
         )}
       </div>

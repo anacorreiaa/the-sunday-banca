@@ -50,7 +50,7 @@ export default async function Assinar({ searchParams }: { searchParams: Promise<
                   <a key={p} href={`/nova/assinar?plano=${p}`} aria-current={p === id ? 'page' : undefined}>{plans.find((x) => x.id === p)?.name}</a>
                 ))}
               </nav>
-              <a className="nv-buy-go" href="#dados">Assinar {plan.name.toLowerCase()} →</a>
+              <a className="nv-buy-go" href="#dados">Assinar {plan.name.toLowerCase()}</a>
               <p className="nv-buy-note">Quem assina agora recebe a edição de {publication.nextEdition.month}.</p>
             </div>
           </section>
