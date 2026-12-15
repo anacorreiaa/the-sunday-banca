@@ -25,8 +25,8 @@ export default function Sobre() {
           </div>
         </section>
         <section className="nv-ab-write" aria-labelledby="ab-w">
-          <p className="nv-k">O que a gente escreve</p>
-          <h2 id="ab-w">Uma pergunta boa por semana.</h2>
+          <h2 id="ab-w" className="nv-tt ab-wtt" data-tt="escreve">O que a gente escreve</h2>
+          <p className="ab-sub">Uma pergunta boa por semana.</p>
           <p className="ab-lead">Toda edição parte de uma curiosidade do dia a dia, daquelas que a gente nunca parou para pensar. A gente pesquisa a história, a ciência e o comportamento por trás dela e conta tudo de um jeito leve.</p>
 
           <div className="ab-formats">
@@ -56,9 +56,9 @@ export default function Sobre() {
             </article>
           </div>
 
-          <h3 className="ab-th">Os temas que mais aparecem</h3>
+          <h3 className="nv-tt ab-th" data-tt="temas">Os temas que mais aparecem</h3>
           <ul className="ab-topics">
-            {['História dos costumes', 'Comportamento e relações', 'Ciência do dia a dia', 'Arte e museus', 'Viagens', 'Mesa e etiqueta', 'Bem-estar', 'Cultura'].map((t) => <li key={t}>{t}</li>)}
+            {['Ciência do dia a dia', 'Arte', 'Viagens', 'Mesa e etiqueta', 'Tecnologia', 'Comportamento e relações', 'Cultura', 'Wellness'].map((t) => <li key={t}>{t}</li>)}
           </ul>
 
           <div className="ab-two">

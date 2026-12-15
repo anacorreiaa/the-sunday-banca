@@ -2263,6 +2263,7 @@ html,body{overflow-x:hidden}
   .nova #planos div[style*="grid-template-columns: repeat(3"] { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 10px !important; }
   .nova #planos img { aspect-ratio: 3 / 4 !important; margin-bottom: 10px !important; }
   .nova #planos .nv-pt { font-size: 22px !important; }
+  .nova #planos .nv-pt [data-tt] { font-size: 17px !important; }
   .nova #planos b { font-size: 15px !important; }
   .nova #planos p[style*="margin: 10px 0 22px"] { margin: 2px 0 8px !important; font-size: 10px !important; }
   .nova #planos div[style*="flex: 1"] { margin-bottom: 12px !important; }
@@ -2274,9 +2275,9 @@ html,body{overflow-x:hidden}
 .nv-ab-write .ab-format { background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; }
 .nv-ab-write .ab-format h3, .nv-ab-write h3, .nv-ab-write .ab-th { font-family: 'Lato Nova', sans-serif !important; font-size: 13px !important; font-weight: 700 !important; letter-spacing: .16em !important; text-transform: uppercase; color: #1B2741 !important; }
 .nv-ab-write .ab-links a, .nv-ab-write .ab-links li { font-family: 'Lato Nova', sans-serif !important; font-style: normal !important; color: #1B2741 !important; }
-.nv-ab-write .ab-topics li { background: none !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; color: #2B1D16 !important; font-size: 15px !important; }
-.nv-ab-write .ab-topics li + li::before { content: '·'; margin-right: 24px; color: #9A6B45; }
-.nv-ab-write .ab-topics { gap: 6px 24px !important; justify-content: flex-start !important; }
+.nv-ab-write .ab-topics li { color: #1B2741; }
+.nv-ab-write .ab-topics li::before { content: none !important; }
+.nv-ab-write .ab-topics li::marker { content: none !important; }
 .nv-ab-write .ab-two { max-width: none !important; margin-left: 0 !important; margin-right: 0 !important; }
 .nv-ab-write .ab-two p, .nv-ab-write p { font-family: 'Lato Nova', sans-serif !important; }
 @media (max-width: 760px) { .nv-ab-top h1[data-tt] { font-size: 40px !important; } .nova #planos a[href*="assinar?plano"][style*="align-self"] { letter-spacing: .03em !important; font-size: 8.5px !important; } }
@@ -2307,3 +2308,18 @@ html,body{overflow-x:hidden}
 .nv-drawer-in { position: absolute; top: 0; left: 0; bottom: 0; width: 78%; max-width: 340px; background: #F5EDD8; padding: 22px 28px; box-shadow: 10px 0 30px rgba(0,0,0,.2); display: flex; flex-direction: column; font-family: 'Lato Nova', sans-serif; }
 .nv-drawer-in a { font-size: 21px; color: #1B2741; padding: 14px 0; border-bottom: 1px solid rgba(27,39,65,.15); text-decoration: none; }
 .nv-drawer-x { align-self: flex-start; background: none; border: 0; font-size: 30px; line-height: 1; color: #1B2741; padding: 0 0 30px; cursor: pointer; }
+
+/* Página "O que a gente escreve": títulos na Lavonia e temas mais bonitos */
+.nova [data-tt="escreve"] { background-image: url(/assets/nova/titulos/t-escreve.webp); aspect-ratio: 1345/211; width: calc(1345em / 200); }
+.nova [data-tt="temas"] { background-image: url(/assets/nova/titulos/t-temas.webp); aspect-ratio: 1628/185; width: calc(1628em / 200); }
+.nv-ab-write .ab-wtt[data-tt] { margin: 0 auto 10px !important; font-size: 64px !important; background-position: center !important; }
+.nv-ab-write .ab-sub { margin: 0 auto 36px; font-size: 20px; color: #3C5170; max-width: 520px; }
+.nv-ab-write .ab-th[data-tt] { margin: 64px auto 0 !important; font-size: 44px !important; background-position: center !important; }
+.nv-ab-write .ab-topics { justify-content: center; gap: 10px 12px; margin-top: 24px; }
+.nv-ab-write .ab-topics li { padding: 9px 18px; border: 1px solid rgba(27,39,65,.3); border-radius: 999px; font-size: 14px; color: #1B2741; background: rgba(251,246,234,.6); }
+@media (max-width: 760px) {
+  .nv-ab-write .ab-wtt[data-tt] { font-size: 38px !important; }
+  .nv-ab-write .ab-sub { font-size: 17px; margin-bottom: 28px; }
+  .nv-ab-write .ab-th[data-tt] { font-size: 30px !important; margin-top: 48px !important; }
+  .nv-ab-write .ab-topics li { font-size: 13px; padding: 8px 15px; }
+}
