@@ -2,14 +2,14 @@
 import { useState } from 'react';
 
 /** E-mail box that sends the sign-in link. */
-export default function AccountLogin({ expired }: { expired?: boolean }) {
+export default function AccountLogin({ expired, para = '' }: { expired?: boolean; para?: string }) {
   const [email, setEmail] = useState('');
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error' | 'nomail'>('idle');
   const go = async (e: React.FormEvent) => {
     e.preventDefault();
     setState('sending');
     try {
-      const r = await fetch('/api/conta/entrar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
+      const r = await fetch('/api/conta/entrar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, para }) });
       const j = await r.json().catch(() => ({}));
       setState(j.ok ? 'sent' : j.reason === 'mail' ? 'nomail' : 'error');
     } catch { setState('error'); }

@@ -2180,3 +2180,104 @@ html,body{overflow-x:hidden}
 @media (max-width: 760px){.nv-co .co-step h2,.nv-co .co-plan h2{font-size:18px!important;line-height:1.3!important}.nv-co{margin-top:40px!important}}
 .nv-co ::placeholder { font-family: 'Lato Nova', sans-serif !important; }
 .nova, .nova header, .nova footer, .nova footer *, .nova header * { font-family: 'Lato Nova', sans-serif; }
+
+/* ——— Site novo: páginas internas (sobre, termos, jogos, assinatura) ——— */
+.nv-page { background: #F5EDD8; color: #1B2741; }
+.nova [data-tt="jogos"] { background-image: url(/assets/nova/titulos/t-jogos.webp); aspect-ratio: 1032/217; width: calc(1032em / 200); }
+.nv-page .nv-k { margin: 0 0 14px; font-size: 12px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: #3C5170; }
+.nv-q2 { display: inline-block; color: #1B2741; font-size: 13px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; padding-bottom: 6px; border-bottom: 1px solid currentColor; text-decoration: none; }
+.nv-doc { max-width: 720px; margin: 0 auto; padding: 72px 32px 40px; font-size: 16px; line-height: 1.65; }
+.nv-doc h1 { margin: 0 0 6px; font-size: 40px; font-weight: 400; line-height: 1.1; }
+.nv-doc h2 { margin: 40px 0 10px; font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.nv-doc ul { padding-left: 20px; } .nv-doc li { margin-bottom: 6px; }
+.nv-doc a { color: #1B2741; }
+.nv-up { color: #3C5170; font-size: 14px; margin: 0 0 28px; }
+.nv-doc .nv-up:last-child { margin-top: 48px; }
+.nv-thanks { text-align: center; padding-top: 96px; padding-bottom: 80px; }
+.nv-lines { display: inline-grid; gap: 6px; margin: 24px auto; min-width: 280px; text-align: left; }
+.nv-lines div { display: flex; justify-content: space-between; gap: 32px; border-bottom: 1px solid rgba(27,39,65,.2); padding-bottom: 6px; }
+.nv-lines dt { color: #3C5170; } .nv-lines dd { margin: 0; }
+.nv-acts { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; margin: 28px 0 32px; }
+/* Sobre */
+.nv-about { max-width: 1180px; margin: 0 auto; padding: 72px 32px 40px; }
+.nv-ab-top { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 64px; align-items: center; }
+.nv-ab-top img { width: 100%; display: block; }
+.nv-ab-top h1 { font-size: 64px; margin: 0 0 18px; }
+.nv-ab-p { margin: 0 0 14px; font-size: 17px; line-height: 1.6; color: #2B1D16; max-width: 560px; }
+.nv-ab-write { margin-top: 96px; padding-top: 40px; border-top: 2px solid #1B2741; }
+.nv-ab-write h2 { margin: 0 0 14px; font-size: 32px; font-weight: 400; }
+.nv-ab-write .ab-lead { max-width: 680px; font-size: 17px; line-height: 1.6; color: #2B1D16; margin: 0 0 40px; }
+.nv-ab-write .ab-formats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
+.nv-ab-write h3 { margin: 0 0 8px; font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.nv-ab-write p { font-size: 15px; line-height: 1.6; color: #2B1D16; }
+.nv-ab-write .ab-links { list-style: none; padding: 0; margin: 12px 0 0; font-size: 14px; }
+.nv-ab-write .ab-links li { padding: 8px 0; border-top: 1px solid rgba(27,39,65,.18); }
+.nv-ab-write .ab-links a { color: #1B2741; text-decoration: none; }
+.nv-ab-write .ab-th { margin-top: 56px; }
+.nv-ab-write .ab-topics { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 15px; }
+.nv-ab-write .ab-two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 56px; }
+.nv-ab-cta { margin: 64px 0 0; text-align: center; }
+/* Minha assinatura */
+.nv-ac { max-width: 720px; margin: 0 auto; padding: 72px 32px 40px; }
+.nv-ac .ac-h1 { font-weight: 400; font-size: 40px; }
+.nv-ac .ac-card { background: transparent; box-shadow: none; border: 0; border-top: 1px solid rgba(27,39,65,.25); border-radius: 0; padding: 28px 0; }
+.nv-ac .ac-plan img { display: none; }
+.nv-ac .ps-pay { background: #1B2741; color: #F5EDD8; border-radius: 999px; box-shadow: none; letter-spacing: .14em; font-size: 13px; }
+.nv-ac input { border: 0; border-bottom: 1px solid rgba(27,39,65,.35); border-radius: 0; background: transparent; }
+.nv-ac, .nv-ac * { font-family: 'Lato Nova', sans-serif !important; }
+/* Sala de Jogos */
+.nv-games { --serif: 'Lato Nova', sans-serif; --sans: 'Lato Nova', sans-serif; --expresso: #1B2741; --muted: #3C5170; --line: rgba(27,39,65,.25); --papel: #FBF6EA; --branco-casa: #F5EDD8; --caramelo: #9A6B45; --ouro-velho: #9A6B45; }
+.nv-games, .nv-games * { font-family: 'Lato Nova', sans-serif; }
+.nv-games-main { background: #F5EDD8; }
+.nv-games .games { max-width: 1180px; padding: 56px 32px 72px; }
+.nv-games .games-head h1, .nv-games .games-head .eyebrow, .nv-games .games-lead { color: #1B2741; text-shadow: none; }
+.nv-games .games-head h1 { margin: 0 auto 10px; font-size: 60px; }
+.nv-games .games-head .eyebrow { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: #3C5170; margin: 0 0 12px; }
+.nv-games .games-lead { font-size: 16px; color: #2B1D16; }
+.nv-games .games-tabs { max-width: 760px; margin: 32px auto 28px; gap: 8px; border-bottom: 1px solid rgba(27,39,65,.25); }
+.nv-games .games-tabs button { background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 10px 6px 12px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.nv-games .games-tabs button[aria-selected='true'] { background: transparent; box-shadow: none; border-bottom-color: #1B2741; }
+.nv-games .games-tab-name { font-size: 14px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #1B2741; }
+.nv-games .games-tab-note { font-size: 11px; letter-spacing: .04em; text-transform: none; color: #3C5170; }
+.nv-games .games-panel { background: transparent; box-shadow: none; }
+.nv-games .games-panel .game-note, .nv-games .games-panel .game-count, .nv-games .games-panel .pw-msg, .nv-games .games-panel .game-time, .nv-games .games-panel .sd-errors, .nv-games .caca-words li { color: #1B2741; text-shadow: none; }
+.nv-games .caca-words li { font-size: 16px; font-weight: 400; }
+.nv-games .caca-words li.is-found { color: #9A6B45; text-decoration: line-through; }
+.nv-games .games-panel .pw-msg.sd-warn { color: #B0362F; }
+.nv-games .jigsaw-area { background: #EFE5CC; box-shadow: none; }
+.nv-games .jigsaw-board, .nv-games .sd-grid, .nv-games .caca-grid, .nv-games .pw-cell, .nv-games .pw-key { box-shadow: none; }
+.nv-games .game-seg, .nv-games .game-btn { background: transparent; border-color: rgba(27,39,65,.35); }
+@media (max-width: 760px) {
+  .nv-doc, .nv-ac { padding: 40px 20px 24px; } .nv-doc h1, .nv-ac .ac-h1 { font-size: 30px; }
+  .nv-about { padding: 40px 20px 24px; }
+  .nv-ab-top { grid-template-columns: 1fr; gap: 24px; } .nv-ab-top img { width: 72%; margin: 0 auto; }
+  .nv-ab-top h1 { font-size: 36px; } .nv-ab-p { font-size: 15px; }
+  .nv-ab-write { margin-top: 48px; } .nv-ab-write h2 { font-size: 24px; }
+  .nv-ab-write .ab-formats, .nv-ab-write .ab-two { grid-template-columns: 1fr; gap: 28px; }
+  .nv-games .games { padding: 32px 16px 48px; } .nv-games .games-head h1 { font-size: 38px; }
+  .nv-games .games-tabs { grid-template-columns: repeat(4, 1fr); gap: 2px; }
+  .nv-games .games-tab-name { font-size: 10px; letter-spacing: .06em; } .nv-games .games-tab-note { display: none; }
+}
+/* Planos lado a lado no celular, numa tela só */
+@media (max-width: 760px) {
+  .nova #planos div[style*="grid-template-columns: repeat(3"] { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .nova #planos img { aspect-ratio: 3 / 4 !important; margin-bottom: 10px !important; }
+  .nova #planos .nv-pt { font-size: 22px !important; }
+  .nova #planos b { font-size: 15px !important; }
+  .nova #planos p[style*="margin: 10px 0 22px"] { margin: 2px 0 8px !important; font-size: 10px !important; }
+  .nova #planos div[style*="flex: 1"] { margin-bottom: 12px !important; }
+  .nova #planos div[style*="flex: 1"] p { font-size: 11px !important; line-height: 1.4 !important; }
+  .nova #planos div[style*="flex: 1"] p + p { font-size: 10px !important; margin-top: 4px !important; }
+  .nova #planos a[href*="assinar?plano"][style*="align-self"] { font-size: 9px !important; letter-spacing: .08em !important; padding-bottom: 4px !important; }
+  .nova #planos p[style*="min-height: 20px"] { font-size: 8px !important; letter-spacing: .1em !important; margin-bottom: 6px !important; min-height: 0 !important; }
+}
+.nv-ab-write .ab-format { background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; }
+.nv-ab-write .ab-format h3, .nv-ab-write h3, .nv-ab-write .ab-th { font-family: 'Lato Nova', sans-serif !important; font-size: 13px !important; font-weight: 700 !important; letter-spacing: .16em !important; text-transform: uppercase; color: #1B2741 !important; }
+.nv-ab-write .ab-links a, .nv-ab-write .ab-links li { font-family: 'Lato Nova', sans-serif !important; font-style: normal !important; color: #1B2741 !important; }
+.nv-ab-write .ab-topics li { background: none !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; color: #2B1D16 !important; font-size: 15px !important; }
+.nv-ab-write .ab-topics li + li::before { content: '·'; margin-right: 24px; color: #9A6B45; }
+.nv-ab-write .ab-topics { gap: 6px 24px !important; justify-content: flex-start !important; }
+.nv-ab-write .ab-two { max-width: none !important; margin-left: 0 !important; margin-right: 0 !important; }
+.nv-ab-write .ab-two p, .nv-ab-write p { font-family: 'Lato Nova', sans-serif !important; }
+@media (max-width: 760px) { .nv-ab-top h1[data-tt] { font-size: 40px !important; } .nova #planos a[href*="assinar?plano"][style*="align-self"] { letter-spacing: .03em !important; font-size: 8.5px !important; } }
+.nv-ab-write h2 { font-family: 'Lato Nova', sans-serif !important; font-size: 32px !important; line-height: 1.2 !important; } @media (max-width: 760px) { .nv-ab-write h2 { font-size: 24px !important; } .nv-ab-write .ab-format { padding: 0 !important; } }

@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true });
     }
     const orders = await ordersByEmail(email);
-    if (orders.length) await sendLoginEmail(email, `${siteUrl}/api/conta/sessao?t=${encodeURIComponent(makeToken(email, 60))}`);
+    if (orders.length) await sendLoginEmail(email, `${siteUrl}/api/conta/sessao?t=${encodeURIComponent(makeToken(email, 60))}${para === 'nova' ? '&para=nova' : ''}`);
   } catch {}
   return NextResponse.json({ ok: true });
 }

@@ -55,7 +55,7 @@ export default async function Assinar({ searchParams }: { searchParams: Promise<
             </div>
           </section>
           <section id="dados" className="nv-co">
-            <Checkout plan={plan} fixedFrete={publication.shipping.fixed} changeHref="/nova#planos" />
+            <Checkout plan={plan} fixedFrete={publication.shipping.fixed} changeHref="/nova#planos" thanksHref="/nova/obrigada" />
           </section>
         </main>
       </div>

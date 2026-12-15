@@ -13,14 +13,14 @@ const GAMES = [
   { id: 'caca-palavras', label: 'Caça-palavras', note: 'palavras de domingo', C: CacaPalavras },
 ];
 
-export default function GamesRoom() {
+export default function GamesRoom({ nova = false }: { nova?: boolean }) {
   const [tab, setTab] = useState(0);
   const G = GAMES[tab];
   return (
     <section className="games" aria-labelledby="games-heading">
       <header className="games-head">
         <p className="eyebrow">Para um domingo sem pressa</p>
-        <h1 id="games-heading">Sala de Jogos</h1>
+        <h1 id="games-heading" {...(nova ? { 'data-tt': 'jogos' } : {})}>Sala de Jogos</h1>
         <p className="games-lead">Pegue um café, escolha um jogo e fique à vontade.</p>
       </header>
       <div className="games-tabs" role="tablist" aria-label="Jogos">

@@ -11,7 +11,7 @@ type Plan = { id: string; name: string; price: string; per: string; desc: string
 const brl = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
 
-export default function Checkout({ plan, fixedFrete, changeHref = '/assinatura#planos' }: { plan: Plan; fixedFrete: number; changeHref?: string }) {
+export default function Checkout({ plan, fixedFrete, changeHref = '/assinatura#planos', thanksHref = '/assinatura/obrigada' }: { plan: Plan; fixedFrete: number; changeHref?: string; thanksHref?: string }) {
   const [f, setF] = useState({ nome: '', email: '', whatsapp: '', cep: '', rua: '', numero: '', complemento: '', bairro: '', cidade: '', uf: '' });
   const [state, setState] = useState<'idle' | 'sending' | 'error'>('idle');
   const [area, setArea] = useState<'ok' | 'out' | 'unknown' | 'loading' | null>(null);
@@ -57,8 +57,8 @@ export default function Checkout({ plan, fixedFrete, changeHref = '/assinatura#p
   const toThanks = useCallback(() => {
     if (!plan) return;
     const q = new URLSearchParams({ plano: plan.name, total: totalFor(plan, fixedFrete).total });
-    window.location.href = `/assinatura/obrigada?${q}`;
-  }, [plan, fixedFrete]);
+    window.location.href = `${thanksHref}?${q}`;
+  }, [plan, fixedFrete, thanksHref]);
   const toLink = useCallback(() => { if (plan) window.location.href = plan.checkoutUrl; }, [plan]);
   const closePay = useCallback(() => { setPaying(false); setState('idle'); }, []);
   // With a Mercado Pago link for the plan: save the order, then go and pay.
@@ -85,7 +85,7 @@ export default function Checkout({ plan, fixedFrete, changeHref = '/assinatura#p
   const finishTest = () => {
     if (!plan || frete === null) return;
     const q = new URLSearchParams({ plano: plan.name, total: totalFor(plan, fixedFrete).total, teste: '1' });
-    window.location.href = `/assinatura/obrigada?${q}`;
+    window.location.href = `${thanksHref}?${q}`;
   };
 
 
