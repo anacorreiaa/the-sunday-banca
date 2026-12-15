@@ -21,6 +21,29 @@ export default function NovaSlides() {
       }, b * 1500);
       timers.push(start);
     });
+
+    // Phone menu: three lines on the left that open a drawer with the menu links.
+    document.querySelectorAll<HTMLElement>('.nova .nv-head').forEach((head) => {
+      if (head.querySelector('.nv-burger')) return;
+      const nav = head.querySelector('.nv-nav');
+      if (!nav) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'nv-burger';
+      btn.setAttribute('aria-label', 'Abrir o menu');
+      btn.innerHTML = '<i></i><i></i><i></i>';
+      head.insertBefore(btn, head.firstChild);
+      btn.addEventListener('click', () => {
+        const d = document.createElement('div');
+        d.className = 'nv-drawer';
+        const links = Array.from(nav.querySelectorAll('a')).map((a) => `<a href="${a.getAttribute('href')}">${a.textContent}</a>`).join('');
+        d.innerHTML = `<div class="nv-drawer-in"><button type="button" class="nv-drawer-x" aria-label="Fechar o menu">×</button>${links}<a href="/nova/minha-assinatura">Minha assinatura</a></div>`;
+        const close = () => { d.remove(); document.body.style.overflow = ''; };
+        d.addEventListener('click', (e) => { const t = e.target as HTMLElement; if (t === d || t.closest('.nv-drawer-x') || t.closest('a')) close(); });
+        document.body.appendChild(d);
+        document.body.style.overflow = 'hidden';
+      });
+    });
     return () => timers.forEach((t) => { clearTimeout(t); clearInterval(t); });
   }, []);
   return null;
