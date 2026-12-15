@@ -70,7 +70,7 @@ export default async function AccountArea({ email, expired, nova = false }: { em
           <>
             <p className="ac-hello">Olá{orders[0]?.nome ? `, ${orders[0].nome.split(/\s+/)[0]}` : ''}! <span className="ac-muted">({email})</span></p>
             {shown.length ? shown.map((o) => <OrderCard key={o.id} o={o} />) : (
-              <div className="ac-card"><p>Não encontramos assinaturas com este e-mail.</p><a className="ps-pay ac-btn" href={nova ? '/nova#planos' : '/assinatura#planos'}>Ver os planos</a></div>
+              <div className="ac-card"><p>Não encontramos assinaturas com este e-mail.</p><a className="ps-pay ac-btn" href={nova ? '/#planos' : '/assinatura#planos'}>Ver os planos</a></div>
             )}
             <div className="ac-help">
               <p>Dúvidas? Fale com a gente pelo <a href={WA} target="_blank" rel="noopener">WhatsApp</a> ou pelo e-mail <a href={`mailto:${publication.contact.email}`}>{publication.contact.email}</a>.</p>

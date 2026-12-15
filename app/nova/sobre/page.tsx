@@ -74,7 +74,7 @@ export default function Sobre() {
 
           
         </section>
-        <p className="nv-ab-cta"><a className="nv-q2" href="/nova#planos">Assinar a revista →</a></p>
+        <p className="nv-ab-cta"><a className="nv-q2" href="/#planos">Assinar a revista →</a></p>
       </main>
     </NovaShell>
   );

@@ -37,7 +37,7 @@ export default function NovaSlides() {
         const d = document.createElement('div');
         d.className = 'nv-drawer';
         const links = Array.from(nav.querySelectorAll('a')).map((a) => `<a href="${a.getAttribute('href')}">${a.textContent}</a>`).join('');
-        d.innerHTML = `<div class="nv-drawer-in"><button type="button" class="nv-drawer-x" aria-label="Fechar o menu">×</button>${links}<a href="/nova/minha-assinatura">Minha assinatura</a></div>`;
+        d.innerHTML = `<div class="nv-drawer-in"><button type="button" class="nv-drawer-x" aria-label="Fechar o menu">×</button>${links}<a href="/minha-assinatura">Minha assinatura</a></div>`;
         const close = () => { d.remove(); document.body.style.overflow = ''; };
         d.addEventListener('click', (e) => { const t = e.target as HTMLElement; if (t === d || t.closest('.nv-drawer-x') || t.closest('a')) close(); });
         document.body.appendChild(d);

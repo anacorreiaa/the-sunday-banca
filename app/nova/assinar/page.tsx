@@ -12,7 +12,7 @@ export const revalidate = 60;
 
 // The same header and footer as the new home, with links that work from this page.
 const home = PAGES.home;
-const fix = (h: string) => h.replace(/href="#/g, 'href="/nova#');
+const fix = (h: string) => h.replace(/href="#/g, 'href="/#');
 const HEAD = fix(home.slice(0, home.indexOf('</header>') + 9)) + '</div>';
 const FOOT = '<div style="background: #F5EDD8; color: #1B2741; font-family: \'DM Sans\', sans-serif; font-size: 16px; line-height: 1.6">' + fix(home.slice(home.indexOf('<footer')));
 
@@ -47,7 +47,7 @@ export default async function Assinar({ searchParams }: { searchParams: Promise<
               <p className="nv-buy-l2">{l2}</p>
               <nav className="nv-buy-plans" aria-label="Escolha o plano">
                 {ORDER.map((p) => (
-                  <a key={p} href={`/nova/assinar?plano=${p}`} aria-current={p === id ? 'page' : undefined}>{plans.find((x) => x.id === p)?.name}</a>
+                  <a key={p} href={`/assinar?plano=${p}`} aria-current={p === id ? 'page' : undefined}>{plans.find((x) => x.id === p)?.name}</a>
                 ))}
               </nav>
               <a className="nv-buy-go" href="#dados">Assinar {plan.name.toLowerCase()} →</a>
@@ -55,7 +55,7 @@ export default async function Assinar({ searchParams }: { searchParams: Promise<
             </div>
           </section>
           <section id="dados" className="nv-co">
-            <Checkout plan={plan} fixedFrete={publication.shipping.fixed} changeHref="/nova#planos" thanksHref="/nova/obrigada" />
+            <Checkout plan={plan} fixedFrete={publication.shipping.fixed} changeHref="/#planos" thanksHref="/obrigada" />
           </section>
         </main>
       </div>
