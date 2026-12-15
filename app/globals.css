@@ -2072,7 +2072,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 64px; }
 .nv-buy-wrap { background: #F5EDD8; color: #1B2741; font-family: 'DM Sans', sans-serif; }
 .nv-buy { max-width: 1280px; margin: 0 auto; padding: 56px 32px 96px; }
 .nv-buy-top { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 64px; align-items: start; }
-.nv-buy-main { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.nv-buy-main { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; display: block; }
 .nv-buy-thumbs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
 .nv-buy-thumbs img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; cursor: pointer; opacity: .55; transition: opacity .2s; }
 .nv-buy-thumbs img.is-on, .nv-buy-thumbs img:hover { opacity: 1; }
