@@ -44,6 +44,7 @@ export const PHOTOS: string[] = [
   "/assets/nova/n01-p08-dezembro.webp",
   "/assets/nova/n01-p14-whats-in-our-bag.webp",
   "/assets/nova/n01-p21-outros-planos.webp",
+  "/assets/nova/n01-p27-sudoku.webp",
   "/assets/nova/n01-p28-sunday-games.webp",
   "/assets/nova/newsletter.webp",
   "/assets/nova/presente-natal.webp",
