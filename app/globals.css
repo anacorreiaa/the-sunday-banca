@@ -2263,7 +2263,7 @@ html,body{overflow-x:hidden}
   .nova #planos div[style*="grid-template-columns: repeat(3"] { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 10px !important; }
   .nova #planos img { aspect-ratio: 3 / 4 !important; margin-bottom: 10px !important; }
   .nova #planos .nv-pt { font-size: 22px !important; }
-  .nova #planos .nv-pt [data-tt] { font-size: 17px !important; }
+  .nova #planos .nv-pt [data-tt] { font-size: 19px !important; }
   .nova #planos b { font-size: 15px !important; }
   .nova #planos p[style*="margin: 10px 0 22px"] { margin: 2px 0 8px !important; font-size: 10px !important; }
   .nova #planos div[style*="flex: 1"] { margin-bottom: 12px !important; }
@@ -2300,14 +2300,34 @@ html,body{overflow-x:hidden}
   .nv-burger i { display: block; height: 1.6px; width: 22px; background: currentColor; }
   .nova:not(#nova-edit):has(.nv-hero) > div { position: relative; }
   .nova:not(#nova-edit):has(.nv-hero) header { position: absolute; top: 0; left: 0; right: 0; z-index: 5; border: 0 !important; background: linear-gradient(180deg, rgba(20,14,10,.5), rgba(20,14,10,0)); }
-  .nova:not(#nova-edit):has(.nv-hero) header .nv-logo img { filter: brightness(0) invert(.95) sepia(.15); height: 48px !important; }
+  .nova:not(#nova-edit):has(.nv-hero) header .nv-logo { visibility: hidden; }
   .nova:not(#nova-edit):has(.nv-hero) header .nv-icons a, .nova:not(#nova-edit):has(.nv-hero) .nv-burger { color: #F5EDD8 !important; }
   .nova:not(#nova-edit) .nv-hero { aspect-ratio: auto !important; height: 86svh !important; }
+  .nova .nv-hero-c { padding: 96px 24px 44px !important; }
+  .nova .nv-hero-mark { width: 300px !important; }
+  .nova .nv-hero-frase { font-size: 17px !important; margin-top: 20px !important; }
+}
+/* Capa (opção 1): "The Sunday" grande e centralizado sobre a foto, no desktop */
+.nova .nv-hero-mark { filter: brightness(0) invert(.98); }
+@media (min-width: 761px) {
+  .nova:not(#nova-edit):has(.nv-hero) > div { position: relative; }
+  .nova:not(#nova-edit):has(.nv-hero) header { position: absolute; top: 0; left: 0; right: 0; z-index: 20; border: 0 !important; background: linear-gradient(180deg, rgba(20,14,10,.5), rgba(20,14,10,0)) !important; }
+  .nova:not(#nova-edit):has(.nv-hero) header .nv-logo { visibility: hidden; }
+  .nova:not(#nova-edit):has(.nv-hero) .nv-nav a, .nova:not(#nova-edit):has(.nv-hero) .nv-icons a { color: #F5EDD8 !important; }
+  .nova:not(#nova-edit):has(.nv-hero) .nv-icons svg { stroke: #F5EDD8 !important; }
 }
 .nv-drawer { position: fixed; inset: 0; z-index: 100; background: rgba(20,14,10,.35); }
 .nv-drawer-in { position: absolute; top: 0; left: 0; bottom: 0; width: 78%; max-width: 340px; background: #F5EDD8; padding: 22px 28px; box-shadow: 10px 0 30px rgba(0,0,0,.2); display: flex; flex-direction: column; font-family: 'Lato Nova', sans-serif; }
 .nv-drawer-in a { font-size: 21px; color: #1B2741; padding: 14px 0; border-bottom: 1px solid rgba(27,39,65,.15); text-decoration: none; }
 .nv-drawer-x { align-self: flex-start; background: none; border: 0; font-size: 30px; line-height: 1; color: #1B2741; padding: 0 0 30px; cursor: pointer; }
+
+/* Selo de desconto nos planos */
+.nova #planos .nv-dsc { position: absolute; top: 14px; left: 14px; z-index: 3; background: #7C2B2B; color: #F5EDD8; font-family: 'Lato Nova', sans-serif; font-size: 13px; font-weight: 600; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; letter-spacing: .01em; }
+@media (max-width: 760px) {
+  .nova #planos .nv-dsc { width: 36px; height: 36px; font-size: 10.5px; top: 8px; left: 8px; }
+  .nova #planos .nv-pt + p span[style*="line-through"] { display: block; margin: 0 0 1px; font-size: 12px; }
+  .nova #planos .nv-pt + p b { font-size: 16px !important; }
+}
 
 /* Página "O que a gente escreve": títulos na Lavonia e temas mais bonitos */
 .nova [data-tt="escreve"] { background-image: url(/assets/nova/titulos/t-escreve.webp); aspect-ratio: 1345/211; width: calc(1345em / 200); }
