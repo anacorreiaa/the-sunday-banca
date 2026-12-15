@@ -19,7 +19,7 @@ export default async function Obrigada({ searchParams }: { searchParams: Promise
             {q.total && <div><dt>Total</dt><dd><b>{q.total}</b></dd></div>}
           </dl>
         )}
-        <p className="nv-acts"><a className="nv-q2" href="/nova">Voltar para a The Sunday</a><a className="nv-q2" href="https://thesundaymagazine.substack.com" target="_blank" rel="noopener">Ler a newsletter</a></p>
+        <p className="nv-acts"><a className="nv-q2" href="/nova">Voltar para a The Sunday →</a><a className="nv-q2" href="https://thesundaymagazine.substack.com" target="_blank" rel="noopener">Ler a newsletter →</a></p>
         <p className="nv-up">Para acompanhar a entrega, entre na <a href="/nova/minha-assinatura">sua assinatura</a>.</p>
       </main>
     </NovaShell>

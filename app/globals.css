@@ -2287,28 +2287,3 @@ html,body{overflow-x:hidden}
 .nv-ac .ac-card p, .nv-ac .ac-muted { font-size: 15px; }
 .nv-ac .ps-pay { border-radius: 999px; background: #1B2741; color: #F5EDD8; font-size: 12px; letter-spacing: .14em; min-height: 50px; }
 @media (max-width: 760px) { .nv-ac .ac-h1[data-tt] { font-size: 38px !important; } .nv-ac .ac-card h2 { font-size: 19px !important; } }
-
-/* Sem maiúsculas espaçadas nem setinhas: letra normal, como numa revista */
-.nova *:not([data-tt]), .nv-co *, .nv-page * { text-transform: none !important; letter-spacing: normal !important; }
-.nova .nv-nav { font-size: 15px !important; font-weight: 400 !important; gap: 4px 26px !important; }
-.nova [style*="text-transform: uppercase"] { font-size: 14px !important; }
-.nova .nv-hero .nv-q { font-size: 16px !important; font-weight: 400 !important; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
-.nova .nv-hero .nv-q::after { display: none !important; }
-.nova #planos a[href*="assinar?plano"][style*="align-self"] { font-size: 15px !important; font-weight: 400 !important; padding-bottom: 3px !important; }
-.nova .nv-buy-go { font-size: 15px !important; }
-.nova .nv-buy-plans { font-size: 15px !important; }
-.nova .nv-buy-k, .nv-co .co-k, .nv-page .nv-k { font-size: 14px !important; }
-.nv-co .ps-pay { font-size: 15px !important; }
-.nv-co .pf-grid label { font-size: 13px !important; }
-@media (max-width: 760px) {
-  .nova .nv-nav { font-size: 14px !important; gap: 2px 18px !important; }
-  .nova [style*="text-transform: uppercase"] { font-size: 13px !important; }
-  .nova .nv-hero .nv-q { font-size: 15px !important; }
-  .nova #planos a[href*="assinar?plano"][style*="align-self"] { font-size: 13px !important; }
-}
-@media (min-width: 1000px) {
-  .nova .nv-nav { font-size: 17px !important; gap: 4px 30px !important; }
-  .nova .nv-hero .nv-q { font-size: 19px !important; }
-  .nova [style*="text-transform: uppercase"] { font-size: 16px !important; }
-  .nova #planos a[href*="assinar?plano"][style*="align-self"] { font-size: 17px !important; }
-}

@@ -160,7 +160,7 @@ export default function Checkout({ plan, fixedFrete, changeHref = '/assinatura#p
           <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hp" aria-hidden="true" />
           {!paying && (
             <button type="submit" className="ps-pay" disabled={state === 'sending' || area !== 'ok'}>
-              {state === 'sending' ? 'Salvando…' : 'Ir para o pagamento'}
+              {state === 'sending' ? 'Salvando…' : 'Ir para o pagamento →'}
             </button>
           )}
           {paying && <button type="button" className="co-edit" onClick={closePay}>Editar dados</button>}
